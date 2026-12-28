@@ -134,11 +134,13 @@ td.n,th.n{text-align:right;padding-right:0;padding-left:14px}.et2{display:inline
 {
 // Datos inventados. Los cambios viven en memoria y se pierden al recargar.
 const equipos=[{id:1,n:'Equipo de depilación'}];
-// Servicios y paquetes de Be Center en Reservo. Duración y precio por sesión inventados: 1, 2, 14 a 18 y 20 a 23.
+// Servicios y paquetes de Be Center en Reservo. Duración y precio por sesión inventados: 1, 2, 14 a 18 y 20 a 33. cu: qué textos de indicaciones y cuidados le tocan.
 // id, nombre, minutos, precio, cabina que se propone
 const servicios=[[1,'Masaje relajante',60,650,2],[2,'Facial',60,600,1],
 [5,'Depilación axila',15,300,3],[6,'Depilación abdomen',15,400,3],[7,'Depilación barba',15,300,3],[8,'Depilación bigote',15,300,3],[9,'Depilación bikini pubis',15,300,3],[10,'Depilación bikini brasileño',15,450,3],[11,'Depilación brazos completos',30,500,3],[12,'Depilación cara completa',15,500,3],[13,'Depilación media línea abdominal',10,200,3],[14,'Depilación media pierna',30,550,3],[15,'Depilación piernas completas',45,800,3],[16,'Depilación espalda completa',30,750,3],[17,'Depilación glúteos',30,550,3],[18,'Depilación pecho',30,600,3],
-[19,'Anticelulitis',30,350,2],[20,'Celluma antiacné',30,250,1],[21,'Masaje posquirúrgico de papada',30,250,2],[22,'Masaje reductivo',60,690,2],[23,'Posquirúrgico 360',60,650,2]].map(([id,n,d,p,k])=>{const l=id>4&&id<19;return {id,n,d,p,k,eq:l?1:0,seg:l,web:true}});
+[19,'Anticelulitis',30,350,2],[20,'Celluma antiacné',30,250,1],[21,'Masaje posquirúrgico de papada',30,250,2],[22,'Masaje reductivo',60,690,2],[23,'Posquirúrgico 360',60,650,2],
+[24,'Limpieza facial profunda',60,700,1],[25,'H2O hydra',60,850,1],[26,'Hidratación profunda',60,750,1],[27,'Hollywood peel',45,1200,1],[28,'Lifting antiage',60,950,1],
+[29,'Microneedling',60,1300,1,'m'],[30,'Factores de crecimiento',60,1500,1,'m'],[31,'PDRN + exosomas',60,1900,1,'m'],[32,'Eliminación de tatuaje',30,900,2,'t'],[33,'Eliminación de estrías',45,1000,2,'t']].map(([id,n,d,p,k,cu])=>{const l=id>4&&id<19;return {id,n,d,p,k,eq:l?1:0,seg:l,web:true,cu:cu||(l?'d':k===1?'f':'c')}});
 const cabinas=[[1,'Cabina 1 Faciales'],[2,'Cabina 2 Corporales'],[3,'Cabina 3 Depilaciones']].map(([id,n])=>({id,n}));
 // Servicio y precio del paquete. Son de 10 sesiones, menos los reductivos, de 8. El costo es inventado.
 const planes=[[20,2500],[6,4200],[5,3200],[7,3200],[8,3200],[10,5500],[9,4200],[11,8000],[12,5500],[16,7500],[17,5500],[13,2000],[14,5500],[18,6000],[15,8000],[21,2500],[22,5500],[23,6500]].map(([id,p])=>({id,n:servicios.find(s=>s.id===id).n,s:id,ses:id===22?8:10,p,c:Math.round(p*.12/50)*50}));
@@ -194,7 +196,7 @@ de0(4).saldo=300;de0(4).abonos=[{fecha:'2026-12-21',n:'Anticipo de su facial',x:
 de0(10).promo=false;
 de0(7).laser={zonas:['Axila'],ses:[ses('2026-10-19','Carol',[9],''),ses('2026-11-23','Carol',[10],'Sin molestias.')]};
 function de0(id){return clientes.find(c=>c.id===id)}
-let citas=[[1,1,1,1,1,600,'Llegó'],[2,2,2,2,2,570,'Llegó',1],[3,3,2,3,3,660,'Llegó'],[4,4,2,1,2,720,'Confirmada'],[5,5,1,2,1,780,'Por confirmar'],[6,6,5,3,3,840,'Llegó'],[7,7,5,1,1,960,'Confirmada'],[8,8,2,2,2,1020,'Por confirmar'],
+let citas=[[1,1,1,1,1,600,'Llegó'],[2,2,2,2,2,570,'Llegó',1],[3,3,2,3,3,660,'Llegó'],[4,4,2,1,2,720,'Confirmada'],[5,5,1,2,1,780,'Por confirmar'],[6,6,5,3,3,840,'Llegó'],[7,7,5,1,1,960,'Confirmada'],[8,8,29,2,1,1020,'Por confirmar'],
 [9,4,2,2,2,600,'Confirmada',0,1],[10,1,1,1,1,720,'Por confirmar',0,1],[11,3,8,3,3,960,'Confirmada',0,1],[12,5,2,3,2,630,'Confirmada',0,2],[13,8,14,2,3,690,'Por confirmar',0,2],[14,2,2,1,1,1020,'Confirmada',0,2],[15,7,1,2,1,660,'Confirmada',0,3],[16,6,19,1,2,780,'Por confirmar',0,3],[17,2,12,1,3,600,'Confirmada',0,5],[18,3,2,2,2,690,'Por confirmar',0,5],[19,5,22,3,2,600,'Por confirmar',0,5]]
 .map(([id,c,s,p,,m,e,pagada,f])=>({id,c,s,p,k:servicios.find(x=>x.id===s).k,m,e,pagada:!!pagada,f:f||0,nota:''}));
 de1(4).nota='Llega diez minutos tarde. Trae foto del brote.';
@@ -279,17 +281,74 @@ const enPaq=l=>!l.nopaq&&!!paqDe(l);
 const importe=l=>enPaq(l)?0:l.k==='p'?l.q*l.x:l.x;
 const comision=l=>Math.round(importe(l)*l.pct/100);
 const abreCita=a=>{cta=nuevaCta();cta.cli=de(clientes,a.c).n;for(const x of citas.filter(x=>x.c===a.c&&x.f===0&&x.e==='Llegó'&&!x.pagada))agregaServ(x.s,{quien:x.p,cita:x.id});tv='serv'};
-// Mensajes. El recordatorio sin nombre es el que ya usa Carol; las indicaciones y los cuidados son borradores por revisar.
-const CLASES=[['f','Facial'],['d','Depilación láser'],['c','Corporal']],claseDe=s=>s.seg?'d':s.k===1?'f':'c';
+// Mensajes. El recordatorio sin nombre es el que ya usa Carol; los textos de cuidados y los previos de depilación son suyos, tal como los mandó.
+const CLASES=[['f','Faciales'],['m','Microneedling, factores y PDRN'],['t','Tatuaje y estrías'],['d','Depilación láser'],['c','Corporales y masajes']],claseDe=s=>s.cu;
+// Textos que todavía no son de Carol.
+const borrador=new Set(['af','ac','dc']);
 const textos={
 conf:'Hola buen día ☀️\nPara recordarle su cita del {día} a las {hora} en beCenter spa para su {servicio} ✨\nFavor de confirmar asistencia 🙏🏻\nSerá un gusto atenderle 🤗',
 nueva:'Hola, {nombre} ☀️\nTe recordamos tu cita del {día} a las {hora} en beCenter spa para tu {servicio} ✨\n{indicaciones}\nFavor de confirmar asistencia 🙏🏻\nSerá un gusto atenderte 🤗',
 desp:'Hola, {nombre}. Gracias por venir a beCenter spa 🤗\nCuidados después de tu {servicio}:\n{cuidados}',
 af:'Ven sin maquillaje, si puedes. Avísanos si usas retinol o ácidos, si tomas algún medicamento o si estás embarazada.',
-ad:'Rasura la zona un día antes y no uses cera ni pinzas. Evita asolearte. Si tomas antibiótico avísanos antes de venir, porque puede manchar la piel.',
+am:'',
+at:'',
+ad:`Rasura la zona a tratar con rastrillo limpio.
+Evita exfoliantes, ácidos y productos irritantes en la zona 5 días previos.
+No apliques autobronceadores ni productos que puedan irritar la piel.
+Acude con la piel limpia y completamente libre de cremas, aceites, desodorantes, perfumes o maquillaje en la zona.
+No utilices productos cosméticos sobre el área a tratar.
+Informa si presentas heridas, irritación, quemaduras solares, infecciones o lesiones activas.
+Comunica cualquier cambio en tu estado de salud o medicación desde tu última sesión.`,
 ac:'Come ligero y ven con ropa cómoda. Avísanos si estás embarazada, si te operaron o si tienes alguna lesión.',
-df:'Hidrata tu piel y usa protector solar todos los días. Por 24 horas evita el maquillaje, el sol directo y los exfoliantes.',
-dd:'Hidrata la zona y protégela del sol. Por 48 horas evita el calor, el ejercicio intenso y los perfumes en la piel. No uses cera ni pinzas entre sesiones.',
+df:`No lavar la piel 4 horas posteriores.
+Evita maquillarte durante las primeras 12-24 horas. (De preferencia)
+No utilices exfoliantes físicos ni químicos durante 3-5 días.
+Evita el uso de retinol, ácidos y productos irritantes durante 48-72 horas.
+Evita saunas y vapor intenso las primeras 24 horas.
+Utiliza protector solar FPS 50+ y reaplica cada 4 horas.
+Mantén tu piel hidratada con productos suaves.`,
+dm:`Durante las primeras 24 horas:
+Evitar maquillaje.
+No tocar ni frotar el rostro.
+Evitar ejercicio intenso y sudoración excesiva.
+No exponerse a fuentes de calor intenso.
+Evitar saunas, vapor y albercas.
+
+Durante las siguientes 48-72 horas:
+Suspender temporalmente retinol, ácidos exfoliantes y productos irritantes.
+Evitar exfoliaciones físicas o químicas.
+Evitar la exposición solar directa.
+
+Cuidados generales:
+Utilizar limpiador suave.
+Aplicar crema hidratante reparadora.
+Utilizar protector solar FPS 50+ 24 horas posteriores.
+No incorporar productos nuevos a la rutina sin autorización de tu especialista.`,
+dt:`Durante las primeras 24-48 horas:
+Mantén la zona limpia y evita tocarla innecesariamente.
+Evita ejercicio intenso y actividades que provoquen sudoración excesiva.
+No acudas a saunas, albercas ni baños de vapor.
+Evita ropa ajustada o cualquier fricción sobre la zona tratada.
+
+Durante los siguientes 7-14 días:
+No rasques, frotes ni retires costras o ampollas.
+No revientes las ampollas que puedan aparecer.
+Evita exfoliantes, perfumes y productos irritantes en la zona.
+Mantén la piel hidratada con el producto reparador indicado por tu especialista.
+Evita la exposición solar directa.
+No te rasures ni depiles la zona hasta que la piel se encuentre recuperada.
+
+Protección solar:
+Una vez que la piel esté completamente cerrada, utiliza protector solar FPS 50+.
+Cubre la zona con ropa cuando esté expuesta al exterior.
+Evita broncearte durante todo el proceso de eliminación.
+
+Importante: Puede presentarse enrojecimiento, inflamación, sensibilidad, pequeñas ampollas o formación de costras.`,
+dd:`Evita la exposición solar directa.
+No utilices retinol, AHA, BHA ni productos despigmentantes sobre la zona si presenta sensibilidad.
+No realices exfoliaciones hasta que la piel se encuentre completamente recuperada.
+Evita depilarte con cera, pinzas o hilo durante todas las sesiones.
+Permite que el vello tratado se desprenda naturalmente, sin arrancarlo.`,
 dc:'Toma agua y descansa. Si te operaron, sigue primero las indicaciones de tu médico. Si algo te molesta, escríbenos.'};
 const PLANT={
 navidad:['Navidad','todos','¡Feliz Navidad, {nombre}! 🎄\nGracias por dejarnos consentirte este año. Te deseamos unas fiestas muy bonitas.\nTus amigas de beCenter spa'],
@@ -332,7 +391,9 @@ const avisar=t=>{$('aviso').textContent=t||'';$('aviso').hidden=!t;if(t)$('aviso
 const ir=h=>{if(seccion()===h)pintar();else location.hash=h};
 
 const hora12=m=>(Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m<720?' am':' pm');
-const llena=(t,c,a)=>{const k=a&&claseDe(de(servicios,a.s));return t.replace(/\{(nombre|día|hora|servicio|indicaciones|cuidados)\}/g,(v,w)=>w==='nombre'?c.n.split(' ')[0]:!a?v:{'día':DIAS[a.f],hora:hora12(a.m),servicio:de(servicios,a.s).n.toLowerCase(),indicaciones:textos['a'+k],cuidados:textos['d'+k]}[w])};
+// Minúscula al inicio, salvo nombres propios y siglas.
+const minus=n=>/^(Hollywood|Celluma|[A-ZÁÉÍÓÚÑ][^a-záéíóúñ])/.test(n)?n:n[0].toLowerCase()+n.slice(1);
+const llena=(t,c,a)=>{const k=a&&claseDe(de(servicios,a.s));if(a&&!textos['a'+k].trim())t=t.replace(/\{indicaciones\}\n?/g,'');return t.replace(/\{(nombre|día|hora|servicio|indicaciones|cuidados)\}/g,(v,w)=>w==='nombre'?c.n.split(' ')[0]:!a?v:{'día':DIAS[a.f],hora:hora12(a.m),servicio:minus(de(servicios,a.s).n),indicaciones:textos['a'+k],cuidados:textos['d'+k]}[w])};
 const recordatorio=a=>{const c=de(clientes,a.c);return esc(llena(c.confi?textos.conf:textos.nueva,c,a))};
 const cuidados=a=>esc(llena(textos.desp,de(clientes,a.c),a));
 const mensajeCita=a=>a.e==='Llegó'?`<div><h3>Cuidados después de la cita</h3><p class="msj">${cuidados(a)}</p><button data-cu="${a.id}" style="width:100%;margin-top:10px">${a.cu?'Enviar otra vez':'Enviar cuidados por WhatsApp'}</button><p class="chico" role="status" style="margin-top:8px">${a.cu?'Simulado: marcado como enviado. No salió ningún mensaje.':'En esta muestra el botón no envía nada.'}</p></div>`:
@@ -340,7 +401,7 @@ const mensajeCita=a=>a.e==='Llegó'?`<div><h3>Cuidados después de la cita</h3><
 const detalle=a=>`<div class="panel"><div><h2>${ncli(a)}</h2><p style="font-weight:500;margin-top:4px">${a.e}${a.paq?', con sesión de paquete':a.pagada?', pagada':''}</p></div>
 <dl><dt>Servicio</dt><dd>${nserv(a)}, ${sesDe(a)?`sesión ${sesDe(a).n} de ${sesDe(a).p.ses}, ya pagada en su paquete`:a.paq?'incluido en su paquete':tprecio(a)}</dd><dt>Día</dt><dd>${DIAS[a.f]}</dd><dt>Horario</dt><dd>${hora(a.m)} a ${hora(fin(a))}</dd><dt>Atiende</dt><dd>${npers(a)}</dd><dt>Lugar</dt><dd>${de(cabinas,a.k).n}</dd>${eqde(a)?`<dt>Equipo</dt><dd>${esc(de(equipos,eqde(a)).n)}</dd>`:''}${de(clientes,a.c).saldo?`<dt>Saldo a favor</dt><dd>${pesos(de(clientes,a.c).saldo)}</dd>`:''}</dl>
 <label for="nc${a.id}">Notas de la cita<textarea id="nc${a.id}" data-ncita="${a.id}" rows="2">${esc(a.nota)}</textarea></label>
-<div class="bot">${a.e!=='Llegó'?a.f?'':'<button class="lleno" data-e="Llegó">Ya llegó</button>':a.pagada?'':conPaq(a)?`<button class="lleno" data-usa="${a.id}">Usar sesión del paquete</button><button data-cobrar="${a.id}">Abrir cuenta</button>`:`<button class="lleno" data-cobrar="${a.id}">Cobrar</button>`}${a.e==='Por confirmar'?'<button data-e="Confirmada">Confirmar</button>':''}<button data-ficha="${a.c}" data-t="${{f:'facial',d:'laser',c:'corporal'}[claseDe(de(servicios,a.s))]}">Ver ficha</button><button data-abono="${a.c}">Registrar anticipo</button>${a.pagada?'':'<button data-e="x">Cancelar cita</button>'}</div>
+<div class="bot">${a.e!=='Llegó'?a.f?'':'<button class="lleno" data-e="Llegó">Ya llegó</button>':a.pagada?'':conPaq(a)?`<button class="lleno" data-usa="${a.id}">Usar sesión del paquete</button><button data-cobrar="${a.id}">Abrir cuenta</button>`:`<button class="lleno" data-cobrar="${a.id}">Cobrar</button>`}${a.e==='Por confirmar'?'<button data-e="Confirmada">Confirmar</button>':''}<button data-ficha="${a.c}" data-t="${{f:'facial',m:'facial',t:'laser',d:'laser',c:'corporal'}[claseDe(de(servicios,a.s))]}">Ver ficha</button><button data-abono="${a.c}">Registrar anticipo</button>${a.pagada?'':'<button data-e="x">Cancelar cita</button>'}</div>
 ${mensajeCita(a)}</div>`;
 const formulario=()=>`<form class="panel" id="fcita"><h2>Nueva cita</h2>
 <label for="fc">Cliente<input id="fc" list="lc" autocomplete="off" value="${esc(forma.c||'')}"></label><datalist id="lc">${clientes.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
@@ -406,10 +467,11 @@ mensajes(){
   const lista=(xs,f,k)=>xs.map(a=>`<details id="${k}${a.id}"${abiertos.has(k+a.id)?' open':''}><summary><b>${ncli(a)}</b><span>${hora12(a.m)}, ${a[k]?'enviado':'por enviar'}</span></summary><p class="nota" style="white-space:pre-line;margin-bottom:10px">${f(a)}</p><button data-${k}="${a.id}" style="margin-bottom:14px">${a[k]?'Enviar otra vez':'Enviar por WhatsApp'}</button></details>`).join('');
   const man=citas.filter(a=>a.f===1).sort((a,b)=>a.m-b.m),hoy=citas.filter(a=>a.f===0&&a.e==='Llegó').sort((a,b)=>a.m-b.m);
   const area=(k,t,n)=>`<label for="tx${k}" style="margin-bottom:16px">${t}<textarea id="tx${k}" data-tx="${k}" rows="${n}">${esc(textos[k])}</textarea></label>`;
+  const grupo=(q)=>CLASES.map(([k,t])=>{const xs=servicios.filter(x=>x.cu===k).map(x=>x.n),l=xs.length>6?xs.length+' servicios':xs.join(', '),e=borrador.has(q+k)?'Borrador, falta el texto de Carol. ':textos[q+k].trim()?'':'Falta el texto. ';return area(q+k,`<span>${t}<span class="chico" style="display:block;font-weight:400"><b style="font-weight:600">${e}</b>${esc(l||'Ningún servicio')}</span></span>`,Math.min(22,textos[q+k].split('\n').length+3))}).join('');
   const todos=(xs,k)=>xs.length?`<div style="margin-top:16px"><button class="lleno" data-todos="${k}">Enviar los que faltan</button></div>`:'<p>No hay citas.</p>';
   return `<div class="ver pest" role="group" aria-label="Tipo de mensaje">${[['rec','Recordatorios'],['cui','Cuidados'],['camp','Campañas'],['txt','Textos']].map(([k,t])=>`<button data-mt="${k}" aria-pressed="${k===mt}">${t}</button>`).join('')}</div>${sim}`+(mt==='rec'?`<section style="max-width:760px"><h2>Citas de mañana</h2><p style="margin-bottom:10px">A la gente de confianza le llega sin nombre. A la gente nueva, con su nombre y las indicaciones de su servicio.</p>${lista(man,recordatorio,'wa')}${todos(man,'wa')}</section>`
   :mt==='cui'?`<section style="max-width:760px"><h2>Atendidos hoy</h2><p style="margin-bottom:10px">Los cuidados cambian según el servicio.</p>${lista(hoy,cuidados,'cu')}${todos(hoy,'cu')}</section>`
-  :mt==='txt'?`<p style="margin-bottom:18px;max-width:70ch">Las palabras entre llaves se llenan solas. Las indicaciones y los cuidados son un borrador: revísenlos antes de usarlos con clientes.</p><div class="par"><section><h2>Mensajes</h2>${area('conf','Recordatorio, gente de confianza',6)}${area('nueva','Recordatorio, gente nueva',7)}${area('desp','Después de la cita',4)}</section><section><h2>Indicaciones antes de venir</h2>${CLASES.map(([k,t])=>area('a'+k,t,3)).join('')}</section><section><h2>Cuidados después</h2>${CLASES.map(([k,t])=>area('d'+k,t,4)).join('')}</section></div>`:campanias());
+  :mt==='txt'?`<p style="margin-bottom:18px;max-width:70ch">Las palabras entre llaves se llenan solas. Cada servicio toma su texto según su grupo, que se elige en Ajustes, en el servicio.</p><div class="par"><section><h2>Mensajes</h2>${area('conf','Recordatorio, gente de confianza',6)}${area('nueva','Recordatorio, gente nueva',7)}${area('desp','Después de la cita',4)}</section><section><h2>Indicaciones antes de venir</h2>${grupo('a')}</section><section><h2>Cuidados después</h2>${grupo('d')}</section></div>`:campanias());
 },
 inventario(){
   const xs=enInv(cat),venta=cat==='venta',mueble=cat==='mueble';
@@ -457,7 +519,7 @@ estadisticas(){
 },
 ajustes(){
   return `<p class="nota">Lo que cambies aquí se refleja en las demás secciones de esta muestra. Pruébalo: cambia un precio o una pregunta de la ficha.</p>
-${promociones()}<div class="par mas"><section><h2>Servicios</h2>${servicios.map(s=>`<details id="ds${s.id}"${abiertos.has('ds'+s.id)?' open':''}><summary id="su${s.id}">${resServ(s)}</summary><div class="serv"><label for="sn${s.id}">Nombre<input id="sn${s.id}" data-serv="${s.id}" data-k="n" autocomplete="off" value="${esc(s.n)}"></label><label for="sd${s.id}">Minutos<input id="sd${s.id}" data-serv="${s.id}" data-k="d" inputmode="numeric" value="${s.d}"></label><label for="sp${s.id}">Precio<input id="sp${s.id}" data-serv="${s.id}" data-k="p" inputmode="decimal" value="${s.p}"></label><button data-qserv="${s.id}" aria-label="Quitar ${esc(s.n)}">Quitar</button></div><div class="serv2"><label for="se${s.id}">Usa equipo<select id="se${s.id}" data-serveq="${s.id}">${op([[0,'Ninguno'],...equipos.map(x=>[x.id,x.n])],s.eq)}</select></label><label for="sk${s.id}">Cabina<select id="sk${s.id}" data-servk="${s.id}">${op(cabinas.map(x=>[x.id,x.n]),s.k)}</select></label><label class="chk" for="sg${s.id}"><input type="checkbox" id="sg${s.id}" data-seg="${s.id}"${s.seg?' checked':''}>Lleva potencia por zona</label><label class="chk" for="sw${s.id}"><input type="checkbox" id="sw${s.id}" data-web="${s.id}"${s.web?' checked':''}>Sale en la página para clientes</label></div></details>`).join('')}<button id="mserv">Agregar servicio</button></section>
+${promociones()}<div class="par mas"><section><h2>Servicios</h2>${servicios.map(s=>`<details id="ds${s.id}"${abiertos.has('ds'+s.id)?' open':''}><summary id="su${s.id}">${resServ(s)}</summary><div class="serv"><label for="sn${s.id}">Nombre<input id="sn${s.id}" data-serv="${s.id}" data-k="n" autocomplete="off" value="${esc(s.n)}"></label><label for="sd${s.id}">Minutos<input id="sd${s.id}" data-serv="${s.id}" data-k="d" inputmode="numeric" value="${s.d}"></label><label for="sp${s.id}">Precio<input id="sp${s.id}" data-serv="${s.id}" data-k="p" inputmode="decimal" value="${s.p}"></label><button data-qserv="${s.id}" aria-label="Quitar ${esc(s.n)}">Quitar</button></div><div class="serv2"><label for="se${s.id}">Usa equipo<select id="se${s.id}" data-serveq="${s.id}">${op([[0,'Ninguno'],...equipos.map(x=>[x.id,x.n])],s.eq)}</select></label><label for="sk${s.id}">Cabina<select id="sk${s.id}" data-servk="${s.id}">${op(cabinas.map(x=>[x.id,x.n]),s.k)}</select></label><label for="sm${s.id}">Indicaciones y cuidados<select id="sm${s.id}" data-cuida="${s.id}">${op(CLASES,s.cu)}</select></label><label class="chk" for="sg${s.id}"><input type="checkbox" id="sg${s.id}" data-seg="${s.id}"${s.seg?' checked':''}>Lleva potencia por zona</label><label class="chk" for="sw${s.id}"><input type="checkbox" id="sw${s.id}" data-web="${s.id}"${s.web?' checked':''}>Sale en la página para clientes</label></div></details>`).join('')}<button id="mserv">Agregar servicio</button></section>
 <section><h2>Paquetes</h2>${planes.map(p=>`<details id="dp${p.id}"${abiertos.has('dp'+p.id)?' open':''}><summary id="ku${p.id}">${resPlan(p)}</summary><div class="campos" style="grid-template-columns:1fr 1fr;gap:10px"><label for="kn${p.id}" style="grid-column:1/-1">Nombre<input id="kn${p.id}" data-plan="${p.id}" data-k="n" autocomplete="off" value="${esc(p.n)}"></label><label for="kv${p.id}" style="grid-column:1/-1">Servicio<select id="kv${p.id}" data-plan="${p.id}" data-k="s">${op(servicios.map(s=>[s.id,s.n]),p.s)}</select></label><label for="ks${p.id}">Sesiones<input id="ks${p.id}" data-plan="${p.id}" data-k="ses" inputmode="numeric" autocomplete="off" value="${p.ses}"></label><label for="kp${p.id}">Precio<input id="kp${p.id}" data-plan="${p.id}" data-k="p" inputmode="decimal" autocomplete="off" value="${p.p}"></label>${adm?`<label for="kc${p.id}">Te cuesta<input id="kc${p.id}" data-plan="${p.id}" data-k="c" inputmode="decimal" autocomplete="off" value="${p.c}"></label>`:''}</div><button data-qplan="${p.id}" style="margin:12px 0 16px" aria-label="Quitar ${esc(p.n)}">Quitar</button></details>`).join('')}<button id="mplan" style="margin-top:14px">Agregar paquete</button></section>
 <section>${preguntas()}</section>
 <section><h2>Personal y horarios</h2>${personal.map(p=>`<details id="pe${p.id}"${abiertos.has('pe'+p.id)?' open':''}><summary id="pu${p.id}">${resPers(p)}</summary><div class="uno"><input data-pers="${p.id}" id="pn${p.id}" aria-label="Nombre" autocomplete="off" value="${esc(p.n)}">${p.due?'':`<button data-qpers="${p.id}" aria-label="Quitar a ${esc(p.n)}">Quitar</button>`}</div>${adm?`<div class="linc" style="margin:4px 0 12px"><label for="cs${p.id}">Comisión por servicio, %<input id="cs${p.id}" data-com="${p.id}" data-k="cs" inputmode="decimal" autocomplete="off" value="${p.cs}"></label><label for="cp${p.id}">Comisión por producto, %<input id="cp${p.id}" data-com="${p.id}" data-k="cp" inputmode="decimal" autocomplete="off" value="${p.cp}"></label></div>`:''}${[1,2,3,4,5,6,0].map(i=>{const h=p.hor[i],n=SEMANA[i];return `<div class="hor"><label class="chk" for="hd${p.id}-${i}"><input type="checkbox" id="hd${p.id}-${i}" data-hor="${p.id}" data-i="${i}" data-k="d"${h?' checked':''}>${n}</label>${h?`<input type="time" min="09:00" max="19:00" step="900" id="ha${p.id}-${i}" data-hor="${p.id}" data-i="${i}" data-k="0" aria-label="Entrada del ${n}" value="${reloj(h[0])}"><input type="time" min="09:00" max="19:00" step="900" id="hb${p.id}-${i}" data-hor="${p.id}" data-i="${i}" data-k="1" aria-label="Salida del ${n}" value="${reloj(h[1])}">`:'<span class="chico">No trabaja</span>'}</div>`}).join('')}</details>`).join('')}<button id="mpers" style="margin-top:14px">Agregar persona</button>
@@ -656,7 +718,7 @@ vista.onclick=e=>{
   else if(d.qserv){const id=+d.qserv;if(citas.some(a=>a.s===id))return avisar('Ese servicio tiene citas esta semana. Cancélalas o cámbialas antes de quitarlo.');if(planes.some(p=>p.s===id)||clientes.some(c=>c.paq.some(p=>p.s===id&&quedan(p))))return avisar('Ese servicio tiene paquetes. Quita primero el paquete o espera a que se terminen sus sesiones.');if(servicios.length<2)return avisar('Debe quedar al menos un servicio.');servicios.splice(servicios.indexOf(de(servicios,id)),1);pintar();avisar('Servicio quitado.')}
   else if(d.qpers){const id=+d.qpers;if(de(personal,id).due)return avisar('Ese perfil tiene la parte privada y no se puede quitar.');if(citas.some(a=>a.p===id))return avisar(de(personal,id).n+' tiene citas esta semana. Cancélalas o cámbialas antes de quitar a esa persona.');if(personal.length<2)return avisar('Debe quedar al menos una persona.');personal.splice(personal.indexOf(de(personal,id)),1);bloqueos=bloqueos.filter(b=>b.p!==id);if(yo===id)yo=personal[0].id;if(ver==='p'+id)ver='todas';pintar();avisar('Persona quitada.')}
   else if(b.id==='milaser'){de(clientes,cli).laser={zonas:[],ses:[]};pintar();$('nz').focus()}
-  else if(b.id==='mserv'){const id=Date.now();servicios.push({id,n:'Servicio nuevo',d:60,p:500,k:cabinas[0].id,eq:0,seg:false,web:true});abiertos.add('ds'+id);avisar();pintar();$('sn'+id).select()}
+  else if(b.id==='mserv'){const id=Date.now();servicios.push({id,n:'Servicio nuevo',d:60,p:500,k:cabinas[0].id,eq:0,seg:false,web:true,cu:'f'});abiertos.add('ds'+id);avisar();pintar();$('sn'+id).select()}
   else if(b.id==='mpers'){const id=Date.now();personal.push({id,n:'Persona nueva',hor:semana([540,1140],[540,900]),cs:20,cp:10});abiertos.add('pe'+id);avisar();pintar();$('pn'+id).select()}
 };
 // En la cuenta, Enter guarda el dato, no cobra.
@@ -673,7 +735,7 @@ vista.addEventListener('input',e=>{
   else if(d.llega)llega[d.llega]=t.value;
   else if(d.campo)de(clientes,cli).f[d.campo]=t.value;
   else if(d.ncita)de(citas,+d.ncita).nota=t.value;
-  else if(d.tx)textos[d.tx]=t.value;
+  else if(d.tx){textos[d.tx]=t.value;borrador.delete(d.tx)}
   else if(t.id==='ctx'){camp.t=t.value;const ej=enGrupo(camp.g).find(c=>c.promo&&!camp.fuera.has(c.id));if(ej)$('ejem').textContent=llena(camp.t,ej)}
   else if(t.id==='cd')camp.desc=num(t.value)||0;
   else if(d.seg_){const h=de(de(clientes,cli).seg,+d.seg_);if(d.j==null)h[d.k]=t.value;else{const j=+d.j,x=h.ses[j]=h.ses[j]||['',''];x[+d.k]=t.value;if(d.k==='1'&&t.value&&!x[0]){x[0]=HOY;$('gd'+h.id+'-'+j).value=HOY}}}
@@ -701,6 +763,7 @@ vista.addEventListener('change',e=>{
   else if(t.id==='cual'){cual=+t.value;pintar();$('cual').focus()}
   else if(t.id==='ok_')$('lox').textContent=t.value==='f'?'Precio en pesos':'Porcentaje';
   else if(t.id==='fs')$('fk').value=de(servicios,+t.value).k;
+  else if(d.cuida){de(servicios,+d.cuida).cu=t.value;avisar('Este servicio mandará los textos de ese grupo.')}
   else if(d.servk){de(servicios,+d.servk).k=+t.value;avisar('Las citas nuevas de este servicio propondrán '+de(cabinas,+t.value).n+'.')}
   else if(t.id==='gt')$('lgp').hidden=t.value==='f';
   else if(d.fijo){const g=de(fijos,+d.fijo),v=num(t.value);if(v>0){g.x=v;pintar();avisar('Gasto fijo actualizado.')}else{t.value=g.x;avisar('Escribe un monto mayor a cero.')}}

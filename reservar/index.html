@@ -69,6 +69,8 @@ const TIPOS=[['f','Faciales'],['c','Corporales'],['d','Depilación láser']];
 const TRAT=[
 {id:2,g:'f',n:'Facial',d:60,p:600,t:'Limpieza y cuidado del rostro según tu tipo de piel.'},
 {id:20,g:'f',n:'Celluma antiacné',d:30,p:250,pq:2500,t:'Terapia de luz para piel con tendencia al acné.'},
+...[[24,'Limpieza facial profunda',60,700],[25,'H2O hydra',60,850],[26,'Hidratación profunda',60,750],[27,'Hollywood peel',45,1200],[28,'Lifting antiage',60,950],[29,'Microneedling',60,1300],[30,'Factores de crecimiento',60,1500],[31,'PDRN + exosomas',60,1900]].map(([id,n,d,p])=>({id,g:'f',n,d,p,t:''})),
+{id:32,g:'c',n:'Eliminación de tatuaje',d:30,p:900,t:''},{id:33,g:'c',n:'Eliminación de estrías',d:45,p:1000,t:''},
 {id:1,g:'c',n:'Masaje relajante',d:60,p:650,t:'Masaje de cuerpo completo con presión suave o media, para soltar la tensión y descansar.'},
 {id:19,g:'c',n:'Anticelulitis',d:30,p:350,t:'Sesión corporal enfocada en la apariencia de la celulitis.'},
 {id:22,g:'c',n:'Masaje reductivo',d:60,p:690,pq:5500,ses:8,t:'Masaje corporal con presión firme.'},
@@ -93,7 +95,7 @@ $('vista').innerHTML=`<section class="hero"><svg aria-hidden="true" viewBox="0 0
 <section class="sec zona"><h2>Así agendas</h2><div class="tres"><div><h3>Nos escribes</h3><p>Cuéntanos qué te gustaría hacerte o qué quieres mejorar.</p></div><div><h3>Platicamos contigo</h3><p>Una cosmetóloga resuelve tus dudas y te recomienda el tratamiento.</p></div><div><h3>Apartamos tu horario</h3><p>Te decimos qué días hay lugar y te recordamos tu cita un día antes.</p></div><div><h3>Horario</h3><p>Lunes a viernes de 9:00 a.m. a 7:00 p.m.<br>Sábado de 9:00 a.m. a 3:00 p.m.</p></div></div></section>
 <section class="sec" id="preguntas"><h2>Antes de tu cita</h2>
 <details><summary>¿Cómo me preparo para un facial?</summary><p>Ven sin maquillaje, si puedes. Avísanos si usas retinol o ácidos, o si tomas algún medicamento.</p></details>
-<details><summary>¿Y para la depilación láser?</summary><p>Rasura la zona un día antes y no uses cera ni pinzas. Si tomas antibiótico, avísanos antes de venir, porque puede manchar la piel.</p></details>
+<details><summary>¿Y para la depilación láser?</summary><p>Rasura la zona a tratar con rastrillo limpio y evita exfoliantes, ácidos y productos irritantes 5 días previos. Acude con la piel limpia, sin cremas, aceites, desodorantes, perfumes ni maquillaje en la zona. Informa si presentas heridas, irritación, quemaduras solares, infecciones o lesiones activas, y cualquier cambio en tu salud o medicación.</p></details>
 <details><summary>¿Y si estoy embarazada o tengo alguna condición de salud?</summary><p>Cuéntanos al escribirnos. Algunos tratamientos se adaptan y otros conviene consultarlos antes con tu médico.</p></details>
 ${boton('Escribir por WhatsApp','lleno',"Hola, tengo una duda sobre los tratamientos de Be Center.").replace('<button','<button style="margin-top:28px"')}</section>`;
 document.addEventListener('click',e=>{
