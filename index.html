@@ -283,13 +283,13 @@ const comision=l=>Math.round(importe(l)*l.pct/100);
 const abreCita=a=>{cta=nuevaCta();cta.cli=de(clientes,a.c).n;for(const x of citas.filter(x=>x.c===a.c&&x.f===0&&x.e==='Llegó'&&!x.pagada))agregaServ(x.s,{quien:x.p,cita:x.id});tv='serv'};
 // Mensajes. El recordatorio sin nombre es el que ya usa Carol; los textos de cuidados y los previos de depilación son suyos, tal como los mandó.
 const CLASES=[['f','Faciales'],['m','Microneedling, factores y PDRN'],['t','Tatuaje y estrías'],['d','Depilación láser'],['c','Corporales y masajes']],claseDe=s=>s.cu;
-// Textos que todavía no son de Carol.
-const borrador=new Set(['af','ac','dc']);
+// Un grupo sin texto no manda ese mensaje, o manda el recordatorio sin indicaciones.
+const conCuidados=a=>!!textos['d'+claseDe(de(servicios,a.s))].trim();
 const textos={
 conf:'Hola buen día ☀️\nPara recordarle su cita del {día} a las {hora} en beCenter spa para su {servicio} ✨\nFavor de confirmar asistencia 🙏🏻\nSerá un gusto atenderle 🤗',
 nueva:'Hola, {nombre} ☀️\nTe recordamos tu cita del {día} a las {hora} en beCenter spa para tu {servicio} ✨\n{indicaciones}\nFavor de confirmar asistencia 🙏🏻\nSerá un gusto atenderte 🤗',
 desp:'Hola, {nombre}. Gracias por venir a beCenter spa 🤗\nCuidados después de tu {servicio}:\n{cuidados}',
-af:'Ven sin maquillaje, si puedes. Avísanos si usas retinol o ácidos, si tomas algún medicamento o si estás embarazada.',
+af:'',
 am:'',
 at:'',
 ad:`Rasura la zona a tratar con rastrillo limpio.
@@ -299,7 +299,7 @@ Acude con la piel limpia y completamente libre de cremas, aceites, desodorantes,
 No utilices productos cosméticos sobre el área a tratar.
 Informa si presentas heridas, irritación, quemaduras solares, infecciones o lesiones activas.
 Comunica cualquier cambio en tu estado de salud o medicación desde tu última sesión.`,
-ac:'Come ligero y ven con ropa cómoda. Avísanos si estás embarazada, si te operaron o si tienes alguna lesión.',
+ac:'',
 df:`No lavar la piel 4 horas posteriores.
 Evita maquillarte durante las primeras 12-24 horas. (De preferencia)
 No utilices exfoliantes físicos ni químicos durante 3-5 días.
@@ -349,7 +349,7 @@ No utilices retinol, AHA, BHA ni productos despigmentantes sobre la zona si pres
 No realices exfoliaciones hasta que la piel se encuentre completamente recuperada.
 Evita depilarte con cera, pinzas o hilo durante todas las sesiones.
 Permite que el vello tratado se desprenda naturalmente, sin arrancarlo.`,
-dc:'Toma agua y descansa. Si te operaron, sigue primero las indicaciones de tu médico. Si algo te molesta, escríbenos.'};
+dc:''};
 const PLANT={
 navidad:['Navidad','todos','¡Feliz Navidad, {nombre}! 🎄\nGracias por dejarnos consentirte este año. Te deseamos unas fiestas muy bonitas.\nTus amigas de beCenter spa'],
 anio:['Año Nuevo','todos','¡Feliz Año Nuevo, {nombre}! ✨\nGracias por tu confianza. Nos vemos en 2027.\nTus amigas de beCenter spa'],
@@ -396,7 +396,7 @@ const minus=n=>/^(Hollywood|Celluma|[A-ZÁÉÍÓÚÑ][^a-záéíóúñ])/.test(n
 const llena=(t,c,a)=>{const k=a&&claseDe(de(servicios,a.s));if(a&&!textos['a'+k].trim())t=t.replace(/\{indicaciones\}\n?/g,'');return t.replace(/\{(nombre|día|hora|servicio|indicaciones|cuidados)\}/g,(v,w)=>w==='nombre'?c.n.split(' ')[0]:!a?v:{'día':DIAS[a.f],hora:hora12(a.m),servicio:minus(de(servicios,a.s).n),indicaciones:textos['a'+k],cuidados:textos['d'+k]}[w])};
 const recordatorio=a=>{const c=de(clientes,a.c);return esc(llena(c.confi?textos.conf:textos.nueva,c,a))};
 const cuidados=a=>esc(llena(textos.desp,de(clientes,a.c),a));
-const mensajeCita=a=>a.e==='Llegó'?`<div><h3>Cuidados después de la cita</h3><p class="msj">${cuidados(a)}</p><button data-cu="${a.id}" style="width:100%;margin-top:10px">${a.cu?'Enviar otra vez':'Enviar cuidados por WhatsApp'}</button><p class="chico" role="status" style="margin-top:8px">${a.cu?'Simulado: marcado como enviado. No salió ningún mensaje.':'En esta muestra el botón no envía nada.'}</p></div>`:
+const mensajeCita=a=>a.e==='Llegó'?!conCuidados(a)?'<p class="chico">Este servicio no manda mensaje de cuidados.</p>':`<div><h3>Cuidados después de la cita</h3><p class="msj">${cuidados(a)}</p><button data-cu="${a.id}" style="width:100%;margin-top:10px">${a.cu?'Enviar otra vez':'Enviar cuidados por WhatsApp'}</button><p class="chico" role="status" style="margin-top:8px">${a.cu?'Simulado: marcado como enviado. No salió ningún mensaje.':'En esta muestra el botón no envía nada.'}</p></div>`:
 `<div><h3>Recordatorio por WhatsApp</h3><p class="msj">${recordatorio(a)}</p>${a.hoy?'<p class="chico" style="margin-top:8px">No se envía: la cita se agregó el mismo día.</p>':`<button class="lleno" data-wa="${a.id}" style="width:100%;margin-top:10px">${a.wa?'Enviar otra vez':'Enviar por WhatsApp'}</button><p class="chico" role="status" id="wa" style="margin-top:8px">${a.wa?'Simulado: marcado como enviado. No salió ningún mensaje.':'Se manda un día antes de la cita. En esta muestra el botón no envía nada.'}</p>`}</div>`;
 const detalle=a=>`<div class="panel"><div><h2>${ncli(a)}</h2><p style="font-weight:500;margin-top:4px">${a.e}${a.paq?', con sesión de paquete':a.pagada?', pagada':''}</p></div>
 <dl><dt>Servicio</dt><dd>${nserv(a)}, ${sesDe(a)?`sesión ${sesDe(a).n} de ${sesDe(a).p.ses}, ya pagada en su paquete`:a.paq?'incluido en su paquete':tprecio(a)}</dd><dt>Día</dt><dd>${DIAS[a.f]}</dd><dt>Horario</dt><dd>${hora(a.m)} a ${hora(fin(a))}</dd><dt>Atiende</dt><dd>${npers(a)}</dd><dt>Lugar</dt><dd>${de(cabinas,a.k).n}</dd>${eqde(a)?`<dt>Equipo</dt><dd>${esc(de(equipos,eqde(a)).n)}</dd>`:''}${de(clientes,a.c).saldo?`<dt>Saldo a favor</dt><dd>${pesos(de(clientes,a.c).saldo)}</dd>`:''}</dl>
@@ -465,13 +465,13 @@ ${tot-usa>0?pideforma(cta.f):''}<div class="bot"><button class="lleno">${tot-usa
 mensajes(){
   const sim='<p class="nota">Simulado: aquí no sale ningún mensaje. Todos los textos se cambian en Textos.</p>';
   const lista=(xs,f,k)=>xs.map(a=>`<details id="${k}${a.id}"${abiertos.has(k+a.id)?' open':''}><summary><b>${ncli(a)}</b><span>${hora12(a.m)}, ${a[k]?'enviado':'por enviar'}</span></summary><p class="nota" style="white-space:pre-line;margin-bottom:10px">${f(a)}</p><button data-${k}="${a.id}" style="margin-bottom:14px">${a[k]?'Enviar otra vez':'Enviar por WhatsApp'}</button></details>`).join('');
-  const man=citas.filter(a=>a.f===1).sort((a,b)=>a.m-b.m),hoy=citas.filter(a=>a.f===0&&a.e==='Llegó').sort((a,b)=>a.m-b.m);
+  const man=citas.filter(a=>a.f===1).sort((a,b)=>a.m-b.m),hoy=citas.filter(a=>a.f===0&&a.e==='Llegó'&&conCuidados(a)).sort((a,b)=>a.m-b.m);
   const area=(k,t,n)=>`<label for="tx${k}" style="margin-bottom:16px">${t}<textarea id="tx${k}" data-tx="${k}" rows="${n}">${esc(textos[k])}</textarea></label>`;
-  const grupo=(q)=>CLASES.map(([k,t])=>{const xs=servicios.filter(x=>x.cu===k).map(x=>x.n),l=xs.length>6?xs.length+' servicios':xs.join(', '),e=borrador.has(q+k)?'Borrador, falta el texto de Carol. ':textos[q+k].trim()?'':'Falta el texto. ';return area(q+k,`<span>${t}<span class="chico" style="display:block;font-weight:400"><b style="font-weight:600">${e}</b>${esc(l||'Ningún servicio')}</span></span>`,Math.min(22,textos[q+k].split('\n').length+3))}).join('');
+  const grupo=(q)=>CLASES.map(([k,t])=>{const xs=servicios.filter(x=>x.cu===k).map(x=>x.n),l=xs.length>6?xs.length+' servicios':xs.join(', '),e=textos[q+k].trim()?'':q==='a'?'Sin indicaciones. ':'No se manda mensaje. ';return area(q+k,`<span>${t}<span class="chico" style="display:block;font-weight:400"><b style="font-weight:600">${e}</b>${esc(l||'Ningún servicio')}</span></span>`,Math.min(22,textos[q+k].split('\n').length+3))}).join('');
   const todos=(xs,k)=>xs.length?`<div style="margin-top:16px"><button class="lleno" data-todos="${k}">Enviar los que faltan</button></div>`:'<p>No hay citas.</p>';
   return `<div class="ver pest" role="group" aria-label="Tipo de mensaje">${[['rec','Recordatorios'],['cui','Cuidados'],['camp','Campañas'],['txt','Textos']].map(([k,t])=>`<button data-mt="${k}" aria-pressed="${k===mt}">${t}</button>`).join('')}</div>${sim}`+(mt==='rec'?`<section style="max-width:760px"><h2>Citas de mañana</h2><p style="margin-bottom:10px">A la gente de confianza le llega sin nombre. A la gente nueva, con su nombre y las indicaciones de su servicio.</p>${lista(man,recordatorio,'wa')}${todos(man,'wa')}</section>`
-  :mt==='cui'?`<section style="max-width:760px"><h2>Atendidos hoy</h2><p style="margin-bottom:10px">Los cuidados cambian según el servicio.</p>${lista(hoy,cuidados,'cu')}${todos(hoy,'cu')}</section>`
-  :mt==='txt'?`<p style="margin-bottom:18px;max-width:70ch">Las palabras entre llaves se llenan solas. Cada servicio toma su texto según su grupo, que se elige en Ajustes, en el servicio.</p><div class="par"><section><h2>Mensajes</h2>${area('conf','Recordatorio, gente de confianza',6)}${area('nueva','Recordatorio, gente nueva',7)}${area('desp','Después de la cita',4)}</section><section><h2>Indicaciones antes de venir</h2>${grupo('a')}</section><section><h2>Cuidados después</h2>${grupo('d')}</section></div>`:campanias());
+  :mt==='cui'?`<section style="max-width:760px"><h2>Atendidos hoy</h2><p style="margin-bottom:10px">Los cuidados cambian según el servicio. Los masajes y corporales no llevan mensaje.</p>${lista(hoy,cuidados,'cu')}${todos(hoy,'cu')}</section>`
+  :mt==='txt'?`<p style="margin-bottom:18px;max-width:70ch">Las palabras entre llaves se llenan solas. Cada servicio toma su texto según su grupo, que se elige en Ajustes, en el servicio. Si un cuadro está vacío, esa parte no se manda.</p><div class="par"><section><h2>Mensajes</h2>${area('conf','Recordatorio, gente de confianza',6)}${area('nueva','Recordatorio, gente nueva',7)}${area('desp','Después de la cita',4)}</section><section><h2>Indicaciones antes de venir</h2>${grupo('a')}</section><section><h2>Cuidados después</h2>${grupo('d')}</section></div>`:campanias());
 },
 inventario(){
   const xs=enInv(cat),venta=cat==='venta',mueble=cat==='mueble';
@@ -659,7 +659,7 @@ vista.onclick=e=>{
   else if(d.ficha){cli=+d.ficha;busca='';fcli='todos';ct=d.t||'hist';ir('clientes')}
   else if(d.abono){cli=+d.abono;busca='';fcli='todos';ct='hist';ir('clientes');setTimeout(()=>{$('abonos').scrollIntoView();$('ax').focus({preventScroll:true})},80)}
   else if(d.cu){de(citas,+d.cu).cu=true;avisar();pintar();document.querySelector(`[data-cu="${d.cu}"]`)?.focus()}
-  else if(d.todos){const xs=citas.filter(a=>d.todos==='wa'?a.f===1:a.f===0&&a.e==='Llegó').filter(a=>!a[d.todos]);xs.forEach(a=>a[d.todos]=true);pintar();avisar(xs.length?'Simulado: '+cuantas(xs.length,'mensaje marcado','mensajes marcados')+' como enviado'+(xs.length>1?'s':'')+'. No salió nada.':'Ya estaban todos enviados.')}
+  else if(d.todos){const xs=citas.filter(a=>d.todos==='wa'?a.f===1:a.f===0&&a.e==='Llegó'&&conCuidados(a)).filter(a=>!a[d.todos]);xs.forEach(a=>a[d.todos]=true);pintar();avisar(xs.length?'Simulado: '+cuantas(xs.length,'mensaje marcado','mensajes marcados')+' como enviado'+(xs.length>1?'s':'')+'. No salió nada.':'Ya estaban todos enviados.')}
   else if(d.felic){const c=de(clientes,+d.felic);c.felic=true;pintar();avisar('Simulado: '+llena(PLANT.cumple[2],c).replace(/\n/g,' '))}
   else if(d.fcli){fcli=d.fcli;busca='';const xs=enGrupo(fcli);if(xs.length&&!xs.some(c=>c.id===cli))cli=xs[0].id;avisar();pintar();document.querySelector(`[data-fcli="${fcli}"]`).focus()}
   else if(d.ct){ct=d.ct;avisar();pintar();document.querySelector(`[data-ct="${ct}"]`).focus({preventScroll:true})}
@@ -735,7 +735,7 @@ vista.addEventListener('input',e=>{
   else if(d.llega)llega[d.llega]=t.value;
   else if(d.campo)de(clientes,cli).f[d.campo]=t.value;
   else if(d.ncita)de(citas,+d.ncita).nota=t.value;
-  else if(d.tx){textos[d.tx]=t.value;borrador.delete(d.tx)}
+  else if(d.tx)textos[d.tx]=t.value;
   else if(t.id==='ctx'){camp.t=t.value;const ej=enGrupo(camp.g).find(c=>c.promo&&!camp.fuera.has(c.id));if(ej)$('ejem').textContent=llena(camp.t,ej)}
   else if(t.id==='cd')camp.desc=num(t.value)||0;
   else if(d.seg_){const h=de(de(clientes,cli).seg,+d.seg_);if(d.j==null)h[d.k]=t.value;else{const j=+d.j,x=h.ses[j]=h.ses[j]||['',''];x[+d.k]=t.value;if(d.k==='1'&&t.value&&!x[0]){x[0]=HOY;$('gd'+h.id+'-'+j).value=HOY}}}
