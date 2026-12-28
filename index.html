@@ -144,8 +144,8 @@ const cabinas=[[1,'Cabina 1 Faciales'],[2,'Cabina 2 Corporales'],[3,'Cabina 3 De
 const planes=[[20,2500],[6,4200],[5,3200],[7,3200],[8,3200],[10,5500],[9,4200],[11,8000],[12,5500],[16,7500],[17,5500],[13,2000],[14,5500],[18,6000],[15,8000],[21,2500],[22,5500],[23,6500]].map(([id,p])=>({id,n:servicios.find(s=>s.id===id).n,s:id,ses:id===22?8:10,p,c:Math.round(p*.12/50)*50}));
 // Horarios de ejemplo, de domingo a sábado, en minutos. null: no trabaja ese día.
 const semana=(l,s)=>[null,l,l,l,l,l,s].map(x=>x&&[...x]);
-// cs y cp: comisión propuesta por servicio y por producto, en porcentaje. Inventadas.
-const personal=[[1,'Carol'],[2,'Irma'],[3,'Yadira']].map(([id,n])=>({id,n,due:id===1,hor:semana([540,1140],[540,900]),cs:10,cp:5}));
+// cs y cp: comisión propuesta por servicio y por producto, en porcentaje. Las dio Carol; se cambian en cada cobro.
+const personal=[[1,'Carol'],[2,'Irma'],[3,'Yadira']].map(([id,n])=>({id,n,due:id===1,hor:semana([540,1140],[540,900]),cs:20,cp:10}));
 // p 0: aplica a todas. Sin m1 y m2, el bloqueo es de día completo.
 let bloqueos=[{id:1,p:0,d1:'2027-01-01',d2:'2027-01-01',n:'Año Nuevo'},{id:2,p:3,d1:'2026-12-28',d2:'2026-12-28',m1:900,m2:960,n:'Permiso'}];
 const duena=()=>personal.find(p=>p.due).n;
@@ -203,8 +203,8 @@ function de1(id){return citas.find(a=>a.id===id)}
 // Nombres y precios de venta reales; costos y existencias inventados.
 const productos=[[1,'Agua micelar 110 ml Creacosmetica',50,120,6,8,3],[2,'Ampolletas antiacné SNS',340,849,2,2,2],[3,'Ampolletas antiedad SNS',340,849,1,5,2],[4,'Ampolletas despigmentantes SNS',340,849,1,4,2],[5,'Ampolletas PDRN SNS',340,849,0,0,2],[6,'Bálsamo labial cocoa 7.5 g SNS',50,129,5,9,3],[7,'Bloqueador solar en polvo tono claro SNS',250,629,2,3,2],[8,'Contorno de ojos Lifting Glacé Creacosmetica',130,330,4,6,2],[9,'Crema efecto bótox coenzima Q10 SNS',240,599,1,4,2],[10,'Crema facial Hydrabalance hidratante Creacosmetica',120,300,3,7,2]].map(([id,n,c,v,q,ex,min])=>({id,n,c,v,q:ex,min,antes:{q,x:q*v,c:q*c}}));
 // Cada renglón de una cuenta es un movimiento. b: cuenta; cl: cliente; quien y com: comisión; pag: lo que entró hoy, sin saldo a favor.
-const movs=[{t:'s',b:1,cl:2,s:2,n:'Facial',x:500,quien:2,com:50,f:'Tarjeta de crédito'},{t:'p',b:1,cl:2,id:8,q:1,n:'Contorno de ojos Lifting Glacé Creacosmetica',x:330,c:130,quien:2,com:17,f:'Tarjeta de crédito'}];
-const fijos=[['Renta',18000],['Sueldos',36000],['Luz',2400],['Internet',650]].map(([n,x],id)=>({id,n,x}));
+const movs=[{t:'s',b:1,cl:2,s:2,n:'Facial',x:500,quien:2,com:100,f:'Tarjeta de crédito'},{t:'p',b:1,cl:2,id:8,q:1,n:'Contorno de ojos Lifting Glacé Creacosmetica',x:330,c:130,quien:2,com:33,f:'Tarjeta de crédito'}];
+const fijos=[['Renta',18000],['Sueldos',28000],['Luz',2400],['Internet',650]].map(([n,x],id)=>({id,n,x}));
 const gastos=[['Toallas desechables',240,'Efectivo',28],['Aceite para masaje',320,'Transferencia',28],['Mantenimiento de equipo',2800,'Transferencia',15],['Publicidad',1500,'Tarjeta de crédito',3]].map(([n,x,f,d],id)=>({id,n,x,f,d}));
 const SERVDIC=91410-productos.reduce((a,p)=>a+p.antes.x,0);
 // Contraseña de ejemplo. La página es pública: aquí no protege nada, solo enseña cómo se vería.
@@ -225,8 +225,8 @@ const FORMAS=['Efectivo','Tarjeta de crédito','Tarjeta de débito','Transferenc
 const SEM=[['30 nov al 6 dic',[7100,8300,6050,3400]],['7 al 13 dic',[6900,8200,6100,3900]],['14 al 20 dic',[6400,7900,5600,3650]],['21 al 27 dic',[5600,6900,4960,3300]],['28 dic al 3 ene',[0,0,0,0],1]];
 const MES=[['Septiembre',[27000,31200,22100,14300]],['Octubre',[28100,33200,23500,15000]],['Noviembre',[28900,35400,24300,15700]],['Diciembre, al 28',[25100,30100,21960,14250],1]];
 // Comisiones antes de hoy, por persona: servicios y productos. Mismo orden que SEM y MES.
-const COMS=[{1:[820,60],2:[760,45],3:[610,30]},{1:[790,50],2:[745,65],3:[640,20]},{1:[770,40],2:[690,35],3:[585,40]},{1:[655,35],2:[610,50],3:[500,25]},{1:[0,0],2:[0,0],3:[0,0]}];
-const COMM=[{1:[3150,170],2:[2890,190],3:[2240,95]},{1:[3270,190],2:[3010,175],3:[2390,110]},{1:[3420,205],2:[3120,180],3:[2480,125]},{1:[2900,175],2:[2680,185],3:[2230,110]}];
+const COMS=[{1:[1640,120],2:[1520,90],3:[1220,60]},{1:[1580,100],2:[1490,130],3:[1280,40]},{1:[1540,80],2:[1380,70],3:[1170,80]},{1:[1310,70],2:[1220,100],3:[1000,50]},{1:[0,0],2:[0,0],3:[0,0]}];
+const COMM=[{1:[6300,340],2:[5780,380],3:[4480,190]},{1:[6540,380],2:[6020,350],3:[4780,220]},{1:[6840,410],2:[6240,360],3:[4960,250]},{1:[5800,350],2:[5360,370],3:[4460,220]}];
 // Ventas y gastos por mes. Diciembre sale de lo registrado.
 const SEIS=[['Jul',88200,64300],['Ago',91500,66900],['Sep',94600,67200],['Oct',99800,69650],['Nov',104300,70700]];
 const CATDIC={Depilaciones:[34000,61],Faciales:[27572,47],Corporales:[21000,32]};
@@ -657,7 +657,7 @@ vista.onclick=e=>{
   else if(d.qpers){const id=+d.qpers;if(de(personal,id).due)return avisar('Ese perfil tiene la parte privada y no se puede quitar.');if(citas.some(a=>a.p===id))return avisar(de(personal,id).n+' tiene citas esta semana. Cancélalas o cámbialas antes de quitar a esa persona.');if(personal.length<2)return avisar('Debe quedar al menos una persona.');personal.splice(personal.indexOf(de(personal,id)),1);bloqueos=bloqueos.filter(b=>b.p!==id);if(yo===id)yo=personal[0].id;if(ver==='p'+id)ver='todas';pintar();avisar('Persona quitada.')}
   else if(b.id==='milaser'){de(clientes,cli).laser={zonas:[],ses:[]};pintar();$('nz').focus()}
   else if(b.id==='mserv'){const id=Date.now();servicios.push({id,n:'Servicio nuevo',d:60,p:500,k:cabinas[0].id,eq:0,seg:false,web:true});abiertos.add('ds'+id);avisar();pintar();$('sn'+id).select()}
-  else if(b.id==='mpers'){const id=Date.now();personal.push({id,n:'Persona nueva',hor:semana([540,1140],[540,900]),cs:10,cp:5});abiertos.add('pe'+id);avisar();pintar();$('pn'+id).select()}
+  else if(b.id==='mpers'){const id=Date.now();personal.push({id,n:'Persona nueva',hor:semana([540,1140],[540,900]),cs:20,cp:10});abiertos.add('pe'+id);avisar();pintar();$('pn'+id).select()}
 };
 // En la cuenta, Enter guarda el dato, no cobra.
 vista.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#fventa input:not([type=radio],[type=checkbox])')){e.preventDefault();e.target.blur()}});
@@ -691,7 +691,7 @@ vista.addEventListener('change',e=>{
   else if(d.lp){cta.xs.find(l=>l.i===+d.lp).nopaq=!t.checked;pintar();$(t.id).focus()}
   else if(d.l){const l=cta.xs.find(l=>l.i===+d.l),k=d.k,v=k==='quien'?+t.value:num(t.value),p=l.k==='p'&&de(productos,l.p);
     const mal=k==='q'?!(entero(v)&&v>0)?'Escribe cuántas piezas.':v>p.q?'Solo '+(p.q===1?'queda 1 pieza':'quedan '+p.q+' piezas')+' de '+p.n+'.':'':k==='x'?!(v>=0)&&'Escribe el precio con números.':k==='pct'?!(v>=0&&v<=100)&&'La comisión va de 0 a 100.':'';
-    if(!mal){l[k]=v;if(k==='quien')l.pct=de(personal,v)[l.k==='p'?'cp':'cs']}pintar();$(t.id)?.focus();avisar(mal||'')}
+    if(!mal){const w=l.k==='p'?'cp':'cs';if(k==='quien'&&l.pct===de(personal,l.quien)[w])l.pct=de(personal,v)[w];l[k]=v}pintar();$(t.id)?.focus();avisar(mal||'')}
   else if(d.com){const p=de(personal,+d.com),v=num(t.value);if(v>=0&&v<=100){p[d.k]=v;avisar('Comisión actualizada. Cuenta para los cobros nuevos.')}else{t.value=p[d.k];avisar('La comisión va de 0 a 100.')}}
   else if(t.id==='cf')camp.d=t.value;else if(t.id==='ch')camp.h=t.value;
   else if(t.id==='cg'){camp.g=t.value;camp.fuera.clear();pintar();$('cg').focus()}
