@@ -77,7 +77,7 @@ nav{width:100%;justify-content:space-between}header{justify-content:center}}
 </style>
 </head>
 <body>
-<p class="aviso">Muestra de diseño: precios, horarios y políticas son ejemplos. No se guarda ni se envía nada.</p>
+<p class="aviso">Muestra de diseño: los horarios, las políticas y algunos precios son ejemplos. No se guarda ni se envía nada.</p>
 <header><a href="#inicio" aria-label="Be Center, inicio"><img src="../logo.png" alt="Be Center" width="70" height="64"></a><nav aria-label="Principal" id="nav"></nav></header>
 <p id="msg" role="status" hidden></p>
 <main id="vista"></main>
@@ -85,12 +85,23 @@ nav{width:100%;justify-content:space-between}header{justify-content:center}}
 <script>
 {
 // Datos de ejemplo. Todo vive en memoria: al recargar se pierde.
+// Servicios de Be Center. "ej" marca duración y precio de ejemplo. pq: precio del paquete; ses: sesiones, 10 si no se dice.
+const TIPOS=[['f','Faciales'],['c','Corporales'],['d','Depilación láser']];
 const TRAT=[
-{id:1,n:'Masaje relajante',d:60,p:650,t:'Masaje de cuerpo completo con presión suave o media, para soltar la tensión y descansar.'},
-{id:2,n:'Limpieza facial',d:90,p:750,t:'Limpieza a fondo del rostro, con exfoliación, extracción y mascarilla según tu tipo de piel.'},
-{id:3,n:'Facial hidratante',d:60,p:600,t:'Mascarilla y masaje facial para una piel seca o cansada.'},
-{id:4,n:'Exfoliación corporal',d:45,p:500,t:'Retira células muertas y deja la piel del cuerpo más suave.'}];
-const PERS=['Mariana','Sofía','Elena'],ABRE=540,CIERRA=1140,DIAS=14;
+{id:2,g:'f',n:'Limpieza facial',d:90,p:750,ej:1,t:'Limpieza a fondo del rostro, con exfoliación, extracción y mascarilla según tu tipo de piel.'},
+{id:3,g:'f',n:'Facial hidratante',d:60,p:600,ej:1,t:'Mascarilla y masaje facial para una piel seca o cansada.'},
+{id:20,g:'f',n:'Celluma antiacné',d:30,p:250,ej:1,pq:2500,t:'Terapia de luz para piel con tendencia al acné.'},
+{id:1,g:'c',n:'Masaje relajante',d:60,p:650,ej:1,t:'Masaje de cuerpo completo con presión suave o media, para soltar la tensión y descansar.'},
+{id:4,g:'c',n:'Exfoliación corporal',d:45,p:500,ej:1,t:'Retira células muertas y deja la piel del cuerpo más suave.'},
+{id:19,g:'c',n:'Anticelulitis',d:30,p:350,t:'Sesión corporal enfocada en la apariencia de la celulitis.'},
+{id:22,g:'c',n:'Masaje reductivo',d:60,p:690,ej:1,pq:5500,ses:8,t:'Masaje corporal con presión firme.'},
+{id:21,g:'c',n:'Masaje posquirúrgico de papada',d:30,p:250,ej:1,pq:2500,t:'Consulta antes con el médico que te operó.'},
+{id:23,g:'c',n:'Posquirúrgico 360',d:60,p:650,ej:1,pq:6500,t:'Consulta antes con el médico que te operó.'},
+...[[5,'axila',15,300,3200],[6,'abdomen',15,400,4200],[7,'barba',15,300,3200],[8,'bigote',15,300,3200],[9,'bikini pubis',15,300,4200],[10,'bikini brasileño',15,450,5500],[11,'brazos completos',30,500,8000],[12,'cara completa',15,500,5500],[13,'media línea abdominal',10,200,2000],[14,'media pierna',30,550,5500,1],[15,'piernas completas',45,800,8000,1],[16,'espalda completa',30,750,7500,1],[17,'glúteos',30,550,5500,1],[18,'pecho',30,600,6000,1]].map(([id,z,d,p,pq,ej])=>({id,g:'d',n:'Depilación '+z,d,p,pq,ej,t:''}))];
+// Horarios de ejemplo, de domingo a sábado, en minutos; null: no trabaja. Bloqueos: persona (o todas), día y, si no es todo el día, horas.
+const sem_=(l,x)=>[null,l,l,l,l,l,x],HOR={Carol:sem_([540,1140],[540,900]),Irma:sem_([540,1080],[540,900]),Yadira:sem_([600,1140],null)};
+const BLOQ=[['',20270101],['Yadira',20261228,900,960]];
+const PERS=Object.keys(HOR),ABRE=540,CIERRA=1140,DIAS=14;
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
 const pesos=n=>'$'+n.toLocaleString('es-MX')+' MXN';
@@ -105,6 +116,7 @@ const clave=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
 const larga=d=>d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
 const cuando=c=>{const d=new Date(c.f);d.setMinutes(c.m);return d};
 let pf={n:'',tel:'',mail:'',salud:'',foto:'',ok:false},citas=[],borrar=null,ultima=null,errs={};
+let grupo='f';
 let r={t:null,q:'',f:null,m:null,p:null,nota:'',edita:null},paso=1;
 
 // Horas ocupadas inventadas, siempre iguales para el mismo día y persona.
@@ -112,11 +124,14 @@ const ocupado=(d,p)=>{let s=clave(d)*7+PERS.indexOf(p)*7919;const az=()=>(s=(s*1
   const n=3+Math.floor(az()*4),xs=[];for(let i=0;i<n;i++){const a=ABRE+30*Math.floor(az()*18);xs.push([a,a+[60,90,120][Math.floor(az()*3)]])}
   return xs.concat(citas.filter(c=>c.id!==r.edita&&c.p===p&&clave(c.f)===clave(d)).map(c=>[c.m,c.m+trat(c.t).d]))};
 const propias=d=>citas.filter(c=>c.id!==r.edita&&clave(c.f)===clave(d)).map(c=>[c.m,c.m+trat(c.t).d]);
+const trabaja=(d,p)=>HOR[p][d.getDay()]&&!BLOQ.some(([q,k,a])=>(!q||q===p)&&k===clave(d)&&a==null);
+const abre=d=>(r.q?[r.q]:PERS).some(p=>trabaja(d,p));
+const atiende=(d,p,m,dur)=>{const h=HOR[p][d.getDay()];return trabaja(d,p)&&m>=h[0]&&m+dur<=h[1]&&!BLOQ.some(([q,k,a,b])=>(!q||q===p)&&k===clave(d)&&a!=null&&m<b&&m+dur>a)};
 const libres=d=>{
-  if(!d.getDay()||!r.t)return[];
+  if(!r.t||!abre(d))return[];
   const dur=trat(r.t).d,ya=new Date(),min=clave(d)===clave(ya)?ya.getHours()*60+ya.getMinutes()+60:0,mias=propias(d),oc=(r.q?[r.q]:PERS).map(p=>[p,ocupado(d,p)]),xs=[];
   const cabe=(m,ys)=>ys.every(([a,b])=>m+dur<=a||m>=b);
-  for(let m=ABRE;m+dur<=CIERRA;m+=30){if(m<min||!cabe(m,mias))continue;const o=oc.find(([,ys])=>cabe(m,ys));if(o)xs.push([m,o[0]])}
+  for(let m=ABRE;m+dur<=CIERRA;m+=dur<30?15:30){if(m<min||!cabe(m,mias))continue;const o=oc.find(([p,ys])=>atiende(d,p,m,dur)&&cabe(m,ys));if(o)xs.push([m,o[0]])}
   return xs};
 const avisar=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
 const SEC=['inicio','reservar','perfil'];
@@ -140,9 +155,9 @@ const ficha=c=>`<dl><dt>Tratamiento</dt><dd>${trat(c.t).n}</dd>${c.f?`<dt>Día</
 
 const V={
 inicio:()=>`<section class="hero"><svg aria-hidden="true" viewBox="0 0 921 342" preserveAspectRatio="xMidYMid slice"><path d="M-40 160C80 200 150 190 220 120C330 10 400 -50 510 -50C620 -50 660 40 660 150C660 260 760 340 960 310" fill="none" stroke="#D3D4CC" stroke-width="108"/></svg>
-<div><h1>Un rato para ti</h1><p>Faciales, masajes y cuidado de la piel. Elige tu tratamiento y aparta tu horario en línea.</p><button class="lleno" data-nueva>Reservar cita</button></div><img src="spa.jpg" alt="Vela encendida y aceite para masaje sobre una charola en la cabina de Be Center"></section>
-<section class="sec" id="trat"><h2>Tratamientos y costos</h2><div class="trat">${TRAT.map(t=>`<div class="t"><h3>${t.n}</h3><span class="pr">${verCosto(t.id,new Date())}</span><p>${t.t}${enPromo(t.id,new Date())?`<br><b style="font-weight:500;color:var(--ink)">${PROMO.n}, para citas hasta el ${PROMO.fin}</b>`:''}</p><button data-trat="${t.id}" aria-label="Reservar ${t.n}">Reservar</button><span class="chico">${t.d} minutos</span></div>`).join('')}</div></section>
-<section class="sec zona"><h2>Reserva con tranquilidad</h2><div class="tres"><div><h3>El precio es claro</h3><p>Ves el costo y la duración antes de apartar. Pagas en el spa.</p></div><div><h3>Eliges quién te atiende</h3><p>Escoge a tu terapeuta o deja que te asignemos a quien esté libre.</p></div><div><h3>Puedes cambiar tu cita</h3><p>Muévela o cancélala desde tu perfil hasta 24 horas antes.</p></div><div><h3>Tus datos se cuidan</h3><p>Lo que nos cuentes de tu salud lo ve solo quien te atiende.</p></div></div></section>
+<div><h1>Un rato para ti</h1><p>Faciales, masajes y depilación láser. Elige tu tratamiento y aparta tu horario en línea.</p><button class="lleno" data-nueva>Reservar cita</button></div><img src="spa.jpg" alt="Vela encendida y aceite para masaje sobre una charola en la cabina de Be Center"></section>
+<section class="sec" id="trat"><h2>Tratamientos y costos</h2><div class="quien" role="group" aria-label="Tipo de tratamiento">${TIPOS.map(([k,t])=>`<button data-grupo="${k}" aria-pressed="${k===grupo}">${t}</button>`).join('')}</div><div class="trat">${TRAT.filter(t=>t.g===grupo).map(t=>`<div class="t"><h3>${t.n}</h3><span class="pr">${verCosto(t.id,new Date())}</span><p>${t.t}${enPromo(t.id,new Date())?`<br><b style="font-weight:500;color:var(--ink)">${PROMO.n}, para citas hasta el ${PROMO.fin}</b>`:''}</p><button data-trat="${t.id}" aria-label="Reservar ${t.n}">Reservar</button><span class="chico">${t.d} minutos${t.ej?', precio de ejemplo':''}${t.pq?`<br>Paquete de ${t.ses||10} sesiones: ${pesos(t.pq)}, se compra en el spa`:''}</span></div>`).join('')}</div></section>
+<section class="sec zona"><h2>Reserva con tranquilidad</h2><div class="tres"><div><h3>El precio es claro</h3><p>Ves el costo y la duración antes de apartar. Pagas en el spa.</p></div><div><h3>Eliges quién te atiende</h3><p>Escoge a tu cosmetóloga o deja que te asignemos a quien esté libre.</p></div><div><h3>Puedes cambiar tu cita</h3><p>Muévela o cancélala desde tu perfil hasta 24 horas antes.</p></div><div><h3>Tus datos se cuidan</h3><p>Lo que nos cuentes de tu salud lo ve solo quien te atiende.</p></div></div></section>
 <section class="sec"><h2>Antes de tu cita</h2>
 <details><summary>¿A qué hora llego?</summary><p>Llega 10 minutos antes. Si se te hace tarde, avísanos para ver si alcanzamos a darte la sesión completa.</p></details>
 <details><summary>¿Cómo me preparo?</summary><p>Para un facial, ven sin maquillaje si puedes. Para un masaje, evita comer pesado justo antes.</p></details>
@@ -152,13 +167,13 @@ inicio:()=>`<section class="hero"><svg aria-hidden="true" viewBox="0 0 921 342" 
 reservar(){
   if(ultima){const c=ultima;return `<div class="dos"><section><h2 tabindex="-1" id="foco">${c.movida?'Tu cita quedó cambiada':'Tu cita quedó apartada'}</h2><p style="margin:12px 0 20px">Te esperamos, ${esc(pf.n.trim().split(' ')[0])}. En la app real te llegaría la confirmación por WhatsApp.</p><div class="bot"><button class="lleno" data-ics="${c.id}">Agregar a mi calendario</button><button data-perfil>Ver mis citas</button></div></section><div class="panel">${ficha(c)}<p class="chico">Llega 10 minutos antes. Pagas en el spa.</p></div></div>`}
   const xs=['Tratamiento','Día y hora','Tus datos'];
-  const p1=()=>`<h2 tabindex="-1" id="foco">¿Qué te gustaría hacerte?</h2><div class="op">${TRAT.map(t=>`<button data-trat="${t.id}" aria-pressed="${r.t===t.id}"><b>${t.n}</b><span>${verCosto(t.id,new Date())}</span><span class="chico">${t.d} minutos${enPromo(t.id,new Date())?`. Promoción para citas hasta el ${PROMO.fin}`:''}</span></button>`).join('')}</div>`;
+  const p1=()=>`<h2 tabindex="-1" id="foco">¿Qué te gustaría hacerte?</h2><div class="quien" role="group" aria-label="Tipo de tratamiento">${TIPOS.map(([k,t])=>`<button data-grupo="${k}" aria-pressed="${k===grupo}">${t}</button>`).join('')}</div><div class="op">${TRAT.filter(t=>t.g===grupo).map(t=>`<button data-trat="${t.id}" aria-pressed="${r.t===t.id}"><b>${t.n}</b><span>${verCosto(t.id,new Date())}</span><span class="chico">${t.d} minutos${enPromo(t.id,new Date())?`. Promoción para citas hasta el ${PROMO.fin}`:''}</span></button>`).join('')}</div>`;
   const p2=()=>{const ds=Array.from({length:DIAS},(_,i)=>dia(i)),hs=r.f?libres(r.f):[];return `<h2 tabindex="-1" id="foco">${r.edita?'Elige el nuevo horario':'¿Cuándo te queda bien?'}</h2>
 <h3 style="margin-top:20px">Con quién</h3><div class="quien">${['',...PERS].map(q=>`<button data-q="${q}" aria-pressed="${r.q===q}">${q||'Quien esté libre'}</button>`).join('')}</div>
-<h3>Día</h3><div class="dias">${ds.map((d,i)=>{const n=libres(d).length;return `<button data-d="${i}" aria-pressed="${!!r.f&&clave(r.f)===clave(d)}" aria-label="${larga(d)}, ${!d.getDay()?'cerrado':n?n+' horarios':'lleno'}"${n?'':' disabled'}><span>${i?d.toLocaleDateString('es-MX',{weekday:'short'}):'hoy'}</span><b>${d.getDate()}</b><span>${!d.getDay()?'cerrado':n?d.toLocaleDateString('es-MX',{month:'short'}):'lleno'}</span></button>`}).join('')}</div>
+<h3>Día</h3><div class="dias">${ds.map((d,i)=>{const n=libres(d).length;return `<button data-d="${i}" aria-pressed="${!!r.f&&clave(r.f)===clave(d)}" aria-label="${larga(d)}, ${!abre(d)?'no hay servicio':n?n+' horarios':'lleno'}"${n?'':' disabled'}><span>${i?d.toLocaleDateString('es-MX',{weekday:'short'}):'hoy'}</span><b>${d.getDate()}</b><span>${!abre(d)?(r.q?'no va':'cerrado'):n?d.toLocaleDateString('es-MX',{month:'short'}):'lleno'}</span></button>`}).join('')}</div>
 ${r.f?`<h3>Horarios del ${larga(r.f)}</h3><div class="horas" id="horas">${hs.map(([m])=>`<button data-m="${m}" aria-pressed="${r.m===m}">${hora(m)}</button>`).join('')||'<p>Ya no hay horarios ese día. Elige otro.</p>'}</div>`:'<p class="chico" style="margin-bottom:26px">Elige un día para ver los horarios libres.</p>'}
 <div class="bot">${r.m!=null?`<button class="lleno" data-paso="${r.edita?'mover':3}">${r.edita?'Guardar cambio':'Continuar'}</button>`:''}${r.edita?'<button data-perfil>Dejarla como estaba</button>':'<button data-paso="1">Cambiar tratamiento</button>'}</div>`};
-  const p3=()=>`<h2 tabindex="-1" id="foco">¿A nombre de quién?</h2><form id="fcita" novalidate>${datos()}<label for="nota">Nota para tu terapeuta <small>(opcional)</small><textarea id="nota" rows="2">${esc(r.nota)}</textarea></label><div class="bot" style="margin-top:22px"><button class="lleno">Apartar mi cita</button><button type="button" data-paso="2">Cambiar horario</button></div></form>`;
+  const p3=()=>`<h2 tabindex="-1" id="foco">¿A nombre de quién?</h2><form id="fcita" novalidate>${datos()}<label for="nota">Nota para tu cosmetóloga <small>(opcional)</small><textarea id="nota" rows="2">${esc(r.nota)}</textarea></label><div class="bot" style="margin-top:22px"><button class="lleno">Apartar mi cita</button><button type="button" data-paso="2">Cambiar horario</button></div></form>`;
   return `<div class="flujo"><section>${r.edita?'':`<ol class="pasos">${xs.map((x,i)=>`<li class="${i<paso?'ya':''}"${i+1===paso?' aria-current="step"':''}>${x}</li>`).join('')}</ol>`}${[p1,p2,p3][paso-1]()}</section>
 <aside class="panel"><h2>Tu cita</h2>${r.t?ficha(r):'<p>Elige un tratamiento para empezar.</p>'}<p class="chico">Pagas en el spa. Cambias o cancelas sin costo hasta 24 horas antes.</p></aside></div>`},
 perfil(){
@@ -174,7 +189,8 @@ const ics=c=>{const f=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+
   const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));l.download='cita-be-center.ics';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5e3)};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if('nueva'in d){limpia();avisar();ir('reservar')}
+  if(d.grupo){grupo=d.grupo;const y=scrollY;pintar();scrollTo(0,y);document.querySelector(`[data-grupo="${grupo}"]`)?.focus({preventScroll:true})}
+  else if('nueva'in d){limpia();avisar();ir('reservar')}
   else if(d.trat){const id=+d.trat;if(sec()!=='reservar')limpia();if(r.t!==id)r.f=r.m=r.p=null;r.t=id;paso=2;avisar();ir('reservar')}
   else if('q'in d){r.q=d.q;r.m=r.p=null;if(r.f&&!libres(r.f).length)r.f=null;pintar();document.querySelector(`[data-q="${d.q}"]`).focus()}
   else if(d.d){r.f=dia(+d.d);r.m=r.p=null;pintar();document.querySelector(`[data-d="${d.d}"]`).focus({preventScroll:true});$('horas').scrollIntoView({block:'nearest'})}

@@ -20,10 +20,10 @@ h1,h2{font-family:Italiana,Didot,serif;font-weight:400;margin:0;line-height:1.05
 h1{font-size:clamp(32px,5vw,52px)}h2{font-size:32px}h3{font-size:16px;font-weight:600;margin:0 0 8px}p{margin:0}
 .lleno{background:var(--cafe);color:#fff;font-weight:500}
 .chico{font-size:14px;color:var(--mut)}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 40px;padding:16px clamp(16px,3vw,40px)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:16px clamp(16px,3vw,40px)}
 header img{height:76px}
 nav{display:flex;flex-wrap:wrap;flex:1}
-nav a{display:flex;align-items:center;min-height:44px;border-bottom:2px solid transparent;color:var(--ink);text-decoration:none;font-size:17px;padding:0 12px}
+nav a{display:flex;align-items:center;min-height:44px;border-bottom:2px solid transparent;color:var(--ink);text-decoration:none;font-size:17px;padding:0 9px}
 nav [aria-current]{border-color:var(--cafe);font-weight:600}
 .banda{position:relative;overflow:hidden;background:var(--salvia);padding:32px clamp(16px,3vw,40px)}
 .banda svg{position:absolute;inset:0;width:100%;height:100%}
@@ -35,8 +35,8 @@ nav [aria-current]{border-color:var(--cafe);font-weight:600}
 main{padding:24px clamp(16px,3vw,40px) 48px}.dos{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}
 #dia{display:grid;gap:10px;overflow-x:auto;padding:4px}
 #dia .t{font-size:18px;font-weight:500}
-.horas div{height:76px;line-height:1;font-size:15px;color:var(--mut)}
-.col{position:relative;height:760px;background:linear-gradient(var(--claro) 1px,transparent 1px) 0 0/100% 76px}
+.horas div{height:120px;line-height:1;font-size:15px;color:var(--mut)}
+.col{position:relative;height:1200px;background:linear-gradient(var(--claro) 1px,transparent 1px) 0 0/100% 120px}
 .cita{position:absolute;left:0;width:100%;overflow:hidden;text-align:left;padding:6px 10px;min-height:0;font-size:15px;line-height:1.3;display:flex;flex-direction:column;color:var(--ink)}
 .cita span,.cita b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:400}.cita b{font-weight:600}
 .conf{background:#DDDFD3;border:1px solid #9EA18D}
@@ -64,7 +64,7 @@ textarea{font:inherit;color:inherit;width:100%;border:1px solid #8C7B69;border-r
 section h2{margin-bottom:14px}.mas{margin-top:32px}
 .cifras{display:flex;flex-wrap:wrap;gap:20px 56px;margin-bottom:36px}.cifras b{display:block;font-weight:400;font-size:40px;line-height:1.15}
 .lin{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--claro);padding:10px 0;min-height:52px}
-.lin b{font-weight:500;display:block}.lin>:last-child{flex:none;text-align:right}
+.lin b{font-weight:500;display:block}.lin>:last-child:not(:first-child){flex:none;text-align:right}
 .barra{margin-bottom:14px}.barra div{display:flex;justify-content:space-between;gap:12px}.barra i{display:block;height:18px;border-radius:4px;background:var(--cafe);margin-top:4px}
 .serv{display:grid;grid-template-columns:minmax(0,1fr) 84px 96px auto;gap:8px;align-items:end;margin-bottom:10px}
 .serv button,.uno button{padding:0 12px}.uno{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:10px}
@@ -72,6 +72,7 @@ section h2{margin-bottom:14px}.mas{margin-top:32px}
 .perfil{display:flex;align-items:center;gap:8px;font-weight:400}.perfil select{width:auto}
 .acc label{display:flex;align-items:center}.acc select{width:auto;min-height:52px}.fl button{min-width:44px;padding:0 12px}button:disabled{opacity:.45;cursor:not-allowed}
 .sem{display:grid;grid-template-columns:repeat(6,minmax(118px,1fr));gap:10px;overflow-x:auto;padding:4px;align-items:start}.sem .t{font-size:17px;font-weight:500;margin-bottom:8px}
+.corta{flex-direction:row;align-items:center;padding:0 8px;font-size:13px;line-height:1.1;gap:6px}
 .sem .cita{position:static;margin-bottom:8px}.diat{font-size:18px;font-weight:500;margin:22px 0 4px}
 .serv2{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;border-bottom:1px solid var(--claro);padding-bottom:12px;margin-bottom:14px}.serv2 label{display:flex;align-items:center;gap:8px;font-weight:400}.serv2 select{width:auto}
 .tab{overflow-x:auto;margin-bottom:20px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--claro);white-space:nowrap;vertical-align:top}th{font-weight:500;color:var(--mut);font-size:15px}td.o{white-space:normal;min-width:180px}
@@ -81,13 +82,20 @@ nav svg{margin-left:6px;flex:none}.res{font-weight:600;border-bottom:0;font-size
 .prod{display:grid;grid-template-columns:minmax(0,1fr) 92px 92px 110px auto;gap:8px 12px;align-items:end;border-bottom:1px solid var(--claro);padding-bottom:14px;margin-bottom:14px}.prod button{padding:0 12px}.prod>span{font-size:15px;min-height:44px}.prod>span b{display:block;font-weight:500;font-size:17px}
 .fijo{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:center;margin-bottom:8px}.fijo button{padding:0 12px}
 .preg{border-bottom:1px solid var(--claro);padding-bottom:14px;margin-bottom:14px;display:grid;gap:8px}.preg>div{display:flex;flex-wrap:wrap;gap:8px}.preg select{width:auto;flex:1 1 130px}.preg button{padding:0 12px;min-width:44px}
-header>.chico{max-width:270px}
+header>.chico{max-width:230px}
 .formas{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.formas legend{font-size:15px;font-weight:500;padding:0;margin-bottom:6px}
 .formas label{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 12px;border:1px solid #8C7B69;border-radius:6px;background:#fff;font-weight:400;font-size:16px;line-height:1.2}.formas input{width:20px;height:20px;min-height:20px;accent-color:var(--cafe);flex:none;margin:0}.formas label:has(:checked){border-color:var(--cafe);background:#DDDFD3;font-weight:500}
 .periodo{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;align-items:center}.periodo .ver{border:1px solid var(--claro)}.periodo select{width:auto;min-height:52px}
 .inv{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;border-bottom:1px solid var(--claro);padding:14px 0}.inv .nom{flex:1 1 240px}.inv .nom b{font-weight:500;font-size:18px;display:block}.inv label{width:96px}.inv label.an{width:150px}.inv button{padding:0 12px;min-width:44px}
 .paso{display:flex;gap:4px;align-items:end}.paso label{width:74px}.paso input{text-align:center;padding:0 4px}.falta{display:inline-block;font-size:14px;font-weight:500;border:2px dashed #8E6C49;border-radius:6px;padding:2px 8px;margin-top:4px}
 .herr{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:16px}.herr label{flex:1 1 220px;max-width:420px}.fijar{position:sticky;bottom:0;background:#fff;padding:12px 0}
+details{border-bottom:1px solid var(--claro)}summary{cursor:pointer;min-height:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto) 16px;align-items:center;gap:2px 12px;padding:8px 0;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:22px;color:var(--cafe);width:16px;text-align:center}[open]>summary::after{content:"−"}summary b{font-weight:500}summary span{color:var(--mut);font-size:15px;text-align:right}
+details .serv2{border:0;margin:0}details+button{margin-top:14px}
+.elige{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:270px;overflow-y:auto;padding:2px}
+.paq{border-bottom:1px solid var(--claro);padding:12px 0;display:grid;gap:10px}.puntos{display:flex;flex-wrap:wrap;gap:6px}.puntos i{width:18px;height:18px;border-radius:50%;border:2px solid var(--cafe)}.puntos .u{background:var(--cafe)}
+.tv{flex-wrap:wrap}.tv button{padding:0 12px;flex:1 0 auto}
+.nodisp{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,#EFF0EA 0 8px,#E2E4DA 8px 16px);font-size:14px;color:var(--mut);padding:4px 10px;overflow:hidden}
+.hor{display:grid;grid-template-columns:minmax(0,1fr) 116px 116px;gap:8px;align-items:center;margin-bottom:6px}.hor input[type=time]{padding:0 6px}.hor .chico{grid-column:2/-1}
 .pest{display:inline-flex;flex-wrap:wrap;border:1px solid var(--claro);margin-bottom:12px}
 @media(max-width:560px){.inv{gap:10px 8px}.inv .nom{flex:1 1 100%}.inv>label:not(.an){width:84px}.inv .an,.inv label.an{flex:1 1 140px}}
 .puerta{max-width:460px}
@@ -101,7 +109,7 @@ header>.chico{max-width:270px}
 <img src="logo.png" alt="Be Center" width="83" height="76" style="width:auto">
 <nav aria-label="Secciones" id="nav"></nav>
 <label class="perfil" for="yo">Perfil<select id="yo"></select></label>
-<span class="chico">Muestra con datos inventados; al recargar vuelve al inicio. <a href="reservar/" style="color:var(--cafe)">Ver la página para clientes</a></span>
+<span class="chico">Muestra: clientes, citas y cifras inventadas. Al recargar vuelve al inicio. <a href="reservar/" style="color:var(--cafe)">Ver la página para clientes</a></span>
 </header>
 <section class="banda">
 <svg aria-hidden="true" viewBox="0 0 921 342" preserveAspectRatio="xMidYMid slice"><path d="M-40 160C80 200 150 190 220 120C330 10 400 -50 510 -50C620 -50 660 40 660 150C660 260 760 340 960 310" fill="none" stroke="#D3D4CC" stroke-width="108"/></svg>
@@ -113,8 +121,20 @@ header>.chico{max-width:270px}
 {
 // Datos inventados. Los cambios viven en memoria y se pierden al recargar.
 const equipos=[{id:1,n:'Equipo de depilación'}];
-const servicios=[[1,'Masaje relajante',60,650],[2,'Limpieza facial',90,750],[3,'Facial hidratante',60,600],[4,'Exfoliación corporal',45,500],[5,'Depilación láser',45,700,1,true]].map(([id,n,d,p,eq,seg])=>({id,n,d,p,eq:eq||0,seg:!!seg}));
-const personal=[[1,'Mariana'],[2,'Sofía'],[3,'Elena']].map(([id,n])=>({id,n}));
+// Servicios y paquetes de Be Center en Reservo. "ej" marca duración y precio de ejemplo, mientras llega la lista completa.
+// id, nombre, minutos, precio, cabina que se propone, ejemplo
+const servicios=[[1,'Masaje relajante',60,650,2,1],[2,'Limpieza facial',90,750,1,1],[3,'Facial hidratante',60,600,1,1],[4,'Exfoliación corporal',45,500,2,1],
+[5,'Depilación axila',15,300,3],[6,'Depilación abdomen',15,400,3],[7,'Depilación barba',15,300,3],[8,'Depilación bigote',15,300,3],[9,'Depilación bikini pubis',15,300,3],[10,'Depilación bikini brasileño',15,450,3],[11,'Depilación brazos completos',30,500,3],[12,'Depilación cara completa',15,500,3],[13,'Depilación media línea abdominal',10,200,3],[14,'Depilación media pierna',30,550,3,1],[15,'Depilación piernas completas',45,800,3,1],[16,'Depilación espalda completa',30,750,3,1],[17,'Depilación glúteos',30,550,3,1],[18,'Depilación pecho',30,600,3,1],
+[19,'Anticelulitis',30,350,2],[20,'Celluma antiacné',30,250,1,1],[21,'Masaje posquirúrgico de papada',30,250,2,1],[22,'Masaje reductivo',60,690,2,1],[23,'Posquirúrgico 360',60,650,2,1]].map(([id,n,d,p,k,ej])=>{const l=id>4&&id<19;return {id,n,d,p,k,ej:!!ej,eq:l?1:0,seg:l,web:true}});
+const cabinas=[[1,'Cabina 1 Faciales'],[2,'Cabina 2 Corporales'],[3,'Cabina 3 Depilaciones']].map(([id,n])=>({id,n}));
+// Servicio y precio del paquete. Son de 10 sesiones, menos los reductivos, de 8. El costo es inventado.
+const planes=[[20,2500],[6,4200],[5,3200],[7,3200],[8,3200],[10,5500],[9,4200],[11,8000],[12,5500],[16,7500],[17,5500],[13,2000],[14,5500],[18,6000],[15,8000],[21,2500],[22,5500],[23,6500]].map(([id,p])=>({id,n:servicios.find(s=>s.id===id).n,s:id,ses:id===22?8:10,p,c:Math.round(p*.12/50)*50}));
+// Horarios de ejemplo, de domingo a sábado, en minutos. null: no trabaja ese día.
+const semana=(l,s)=>[null,l,l,l,l,l,s].map(x=>x&&[...x]);
+const personal=[{id:1,n:'Carol',due:true,hor:semana([540,1140],[540,900])},{id:2,n:'Irma',hor:semana([540,1080],[540,900])},{id:3,n:'Yadira',hor:semana([600,1140],null)}];
+// p 0: aplica a todas. Sin m1 y m2, el bloqueo es de día completo.
+let bloqueos=[{id:1,p:0,d1:'2027-01-01',d2:'2027-01-01',n:'Año Nuevo'},{id:2,p:3,d1:'2026-12-28',d2:'2026-12-28',m1:900,m2:960,n:'Permiso'}];
+const duena=()=>personal.find(p=>p.due).n;
 const DIAS=['lunes 28 de diciembre','martes 29 de diciembre','miércoles 30 de diciembre','jueves 31 de diciembre','viernes 1 de enero','sábado 2 de enero'];
 const campos=[['motivo','Motivo de la visita'],['alergias','Alergias'],['salud','Padecimientos o medicamentos'],['piel','Tipo de piel'],['evitar','Zonas o productos a evitar'],['embarazo','Embarazo o lactancia']].map(([id,n])=>({id,n,on:true,t:id==='embarazo'?'sn':id==='piel'?'op':'c',ops:id==='piel'?['Normal','Seca','Grasa','Mixta','Sensible']:[]}));
 const TIPOS=[['c','Texto corto'],['l','Texto largo'],['sn','Sí o no'],['op','Lista de opciones']];
@@ -126,21 +146,24 @@ const clientes=[
 [5,'Daniela Cruz','555-0105',{motivo:'Relajación',alergias:'Aceite de almendras',embarazo:'No'},[['5 dic','Masaje relajante','Se usó aceite sin almendras.']],true],
 [6,'Teresa Vega','555-0106',{motivo:'Depilación de axilas y piernas',alergias:'Ninguna',embarazo:'No'},[],true],
 [7,'Karla Soto','555-0107',{motivo:'Relajación',alergias:'Ninguna',embarazo:'No'},[['12 dic','Masaje relajante','Prefiere música baja.']],true],
-[8,'Irma Nava','555-0108',{motivo:'Resequedad',piel:'Sensible'},[],false]
-].map(([id,n,tel,f,visitas,firma])=>({id,n,tel,f,visitas,firma,laser:null}));
+[8,'Nora Nava','555-0108',{motivo:'Resequedad',piel:'Sensible'},[],false]
+].map(([id,n,tel,f,visitas,firma])=>({id,n,tel,f,visitas,firma,laser:null,paq:[]}));
 const ses=(fecha,quien,pot,obs)=>({fecha,quien,pot,obs});
-de0(6).laser={zonas:['Axilas','Media pierna'],ses:[ses('2026-09-21','Elena',[10,12],'Sin molestias.'),ses('2026-10-26','Elena',[11,13],'Enrojecimiento leve, se quitó el mismo día.'),ses('2026-11-30','Elena',[12,14],'')]};
-de0(7).laser={zonas:['Axilas'],ses:[ses('2026-10-19','Mariana',[9],''),ses('2026-11-23','Mariana',[10],'Sin molestias.')]};
+de0(6).laser={zonas:['Axila','Media pierna'],ses:[ses('2026-09-21','Yadira',[10,12],'Sin molestias.'),ses('2026-10-26','Yadira',[11,13],'Enrojecimiento leve, se quitó el mismo día.'),ses('2026-11-30','Yadira',[12,14],'')]};
+de0(6).paq=[{id:1,n:'Depilación axila',s:5,ses:10,fecha:'2026-09-21',usos:['2026-09-21','2026-10-26','2026-11-30']}];
+de0(5).paq=[{id:2,n:'Masaje reductivo',s:22,ses:8,fecha:'2026-11-06',usos:['2026-11-06','2026-11-13','2026-11-20','2026-11-27','2026-12-05']}];
+de0(7).laser={zonas:['Axila'],ses:[ses('2026-10-19','Carol',[9],''),ses('2026-11-23','Carol',[10],'Sin molestias.')]};
 function de0(id){return clientes.find(c=>c.id===id)}
-let citas=[[1,1,1,1,1,600,'Llegó'],[2,2,2,2,2,570,'Llegó',1],[3,3,3,3,3,660,'Llegó'],[4,4,2,1,2,720,'Confirmada'],[5,5,1,2,1,780,'Por confirmar'],[6,6,5,3,3,840,'Confirmada'],[7,7,5,1,1,960,'Confirmada'],[8,8,3,2,2,1020,'Por confirmar'],
-[9,4,3,2,2,600,'Confirmada',0,1],[10,1,1,1,1,720,'Por confirmar',0,1],[11,3,5,3,3,960,'Confirmada',0,1],[12,5,2,3,2,570,'Confirmada',0,2],[13,8,5,2,3,690,'Por confirmar',0,2],[14,2,3,1,1,1020,'Confirmada',0,2],[15,7,1,2,1,660,'Confirmada',0,3],[16,6,4,1,2,780,'Por confirmar',0,3],[17,2,5,1,3,600,'Confirmada',0,5],[18,3,2,2,2,690,'Por confirmar',0,5]]
-.map(([id,c,s,p,k,m,e,pagada,f])=>({id,c,s,p,k,m,e,pagada:!!pagada,f:f||0}));
+let citas=[[1,1,1,1,1,600,'Llegó'],[2,2,2,2,2,570,'Llegó',1],[3,3,3,3,3,660,'Llegó'],[4,4,2,1,2,720,'Confirmada'],[5,5,1,2,1,780,'Por confirmar'],[6,6,5,3,3,840,'Llegó'],[7,7,5,1,1,960,'Confirmada'],[8,8,3,2,2,1020,'Por confirmar'],
+[9,4,3,2,2,600,'Confirmada',0,1],[10,1,1,1,1,720,'Por confirmar',0,1],[11,3,8,3,3,960,'Confirmada',0,1],[12,5,2,3,2,630,'Confirmada',0,2],[13,8,14,2,3,690,'Por confirmar',0,2],[14,2,3,1,1,1020,'Confirmada',0,2],[15,7,1,2,1,660,'Confirmada',0,3],[16,6,4,1,2,780,'Por confirmar',0,3],[17,2,12,1,3,600,'Confirmada',0,5],[18,3,2,2,2,690,'Por confirmar',0,5]]
+.map(([id,c,s,p,,m,e,pagada,f])=>({id,c,s,p,k:servicios.find(x=>x.id===s).k,m,e,pagada:!!pagada,f:f||0}));
 // Cada producto guarda lo vendido antes de hoy en piezas. Cada venta guarda el costo que tenía ese día.
-const productos=[[1,'Crema hidratante',210,380,12,8,3],[2,'Bloqueador solar',260,450,9,2,3],[3,'Exfoliante corporal',150,290,5,6,2]].map(([id,n,c,v,q,ex,min])=>({id,n,c,v,q:ex,min,antes:{q,x:q*v,c:q*c}}));
-const movs=[{t:'s',n:'Limpieza facial, Lucía Ramos',x:500,f:'Tarjeta de crédito'},{t:'p',id:1,q:1,n:'Crema hidratante, 1 pieza',x:380,c:210,f:'Efectivo'}];
+// Nombres y precios de venta reales; costos y existencias inventados.
+const productos=[[1,'Agua micelar 110 ml Creacosmetica',50,120,6,8,3],[2,'Ampolletas antiacné SNS',340,849,2,2,2],[3,'Ampolletas antiedad SNS',340,849,1,5,2],[4,'Ampolletas despigmentantes SNS',340,849,1,4,2],[5,'Ampolletas PDRN SNS',340,849,0,0,2],[6,'Bálsamo labial cocoa 7.5 g SNS',50,129,5,9,3],[7,'Bloqueador solar en polvo tono claro SNS',250,629,2,3,2],[8,'Contorno de ojos Lifting Glacé Creacosmetica',130,330,4,6,2],[9,'Crema efecto bótox coenzima Q10 SNS',240,599,1,4,2],[10,'Crema facial Hydrabalance hidratante Creacosmetica',120,300,3,7,2]].map(([id,n,c,v,q,ex,min])=>({id,n,c,v,q:ex,min,antes:{q,x:q*v,c:q*c}}));
+const movs=[{t:'s',n:'Limpieza facial, Lucía Ramos',x:500,f:'Tarjeta de crédito'},{t:'p',id:8,q:1,n:'Contorno de ojos Lifting Glacé Creacosmetica, 1 pieza',x:330,c:130,f:'Efectivo'}];
 const fijos=[['Renta',18000],['Sueldos',36000],['Luz',2400],['Internet',650]].map(([n,x],id)=>({id,n,x}));
 const gastos=[['Toallas desechables',240,'Efectivo',28],['Aceite para masaje',320,'Transferencia',28],['Mantenimiento de equipo',2800,'Transferencia',15],['Publicidad',1500,'Tarjeta de crédito',3]].map(([n,x,f,d],id)=>({id,n,x,f,d}));
-const SERVDIC=81350;
+const SERVDIC=91410-productos.reduce((a,p)=>a+p.antes.x,0);
 // Contraseña de ejemplo. La página es pública: aquí no protege nada, solo enseña cómo se vería.
 const CLAVE='spa2026',PRIV=['finanzas','estadisticas'];
 const insumos=[['Aceite para masaje, 1 litro',4,2,320],['Gel conductor para láser',1,2,180],['Toallas desechables, paquete',6,3,120],['Mascarilla hidratante',10,4,65],['Guantes, caja',3,2,140]].map(([n,q,min,c],i)=>({id:i+1,n,q,min,c}));
@@ -148,11 +171,11 @@ const muebles=[['Camilla',3,'Una por cabina','Bueno',4800],['Carrito auxiliar',3
 const INV={venta:['Productos para venta',productos],cabina:['Insumos y productos para cabina',insumos],mueble:['Mobiliario',muebles]},ESTADOS=['Bueno','Necesita reparación','Fuera de uso'];
 let cat='venta',binv='',llega={};
 const enInv=k=>INV[k][1].filter(x=>!x.fuera),poco=x=>x.min!=null&&x.q<=x.min;
-let adm=false,otro=false,pide=false;
+let adm=false,tv='prod',pide=false;
 const mes=()=>{
   const deP=id=>movs.filter(m=>m.t==='p'&&m.id===id),prod=productos.map(p=>{const v=deP(p.id);return {p,q:p.antes.q+suma(v.map(m=>m.q)),x:p.antes.x+suma(v.map(m=>m.x)),c:p.antes.c+suma(v.map(m=>m.c))}});
-  const serv=SERVDIC+suma(movs.filter(m=>m.t==='s').map(m=>m.x)),px=suma(prod.map(o=>o.x)),pc=suma(prod.map(o=>o.c)),fi=suma(fijos.map(g=>g.x)),ge=suma(gastos.map(g=>g.x));
-  return {prod,serv,px,pc,fi,ge,queda:serv+px-pc-fi-ge};
+  const paq=movs.filter(m=>m.t==='k'),pk=suma(paq.map(m=>m.x)),pkc=suma(paq.map(m=>m.c)),serv=SERVDIC+suma(movs.filter(m=>m.t==='s').map(m=>m.x)),px=suma(prod.map(o=>o.x)),pc=suma(prod.map(o=>o.c)),fi=suma(fijos.map(g=>g.x)),ge=suma(gastos.map(g=>g.x));
+  return {prod,serv,px,pc,pk,pkc,fi,ge,queda:serv+px+pk-pc-pkc-fi-ge};
 };
 const FORMAS=['Efectivo','Tarjeta de crédito','Tarjeta de débito','Transferencia'];
 // Ingresos antes de hoy, en el orden de FORMAS. Las semanas van de lunes a domingo.
@@ -165,9 +188,18 @@ let promos=[{id:1,n:'Faciales a $500',servs:[2,3],k:'f',x:500,de:'2026-12-01',a:
 const conPromo=(s,p)=>p.k==='f'?p.x:Math.round(s.p*(100-p.x)/100);
 const precio=a=>{const s=de(servicios,a.s),v=promos.filter(p=>p.servs.includes(s.id)&&p.de<=FECHAS[a.f]&&FECHAS[a.f]<=p.a&&conPromo(s,p)<s.p).sort((p,q)=>conPromo(s,p)-conPromo(s,q))[0];return {x:v?conPromo(s,v):s.p,antes:s.p,promo:v}};
 const tprecio=a=>{const v=precio(a);return pesos(v.x)+(v.promo?` <span class="chico">con promoción, antes ${pesos(v.antes)}</span>`:'')};
+const quedan=p=>p.ses-p.usos.length,libre_=p=>quedan(p)>0&&!p.usos.includes(HOY);
+const conPaq=a=>a.f===0&&!a.pagada?de(clientes,a.c).paq.find(p=>p.s===a.s&&libre_(p)):null;
+// Usa una sesión, a lo más una por día, y deja saldada la cita de hoy de ese servicio.
+const usar=(c,p)=>{if(!libre_(p))return false;p.usos.push(HOY);const a=citas.find(a=>a.c===c.id&&a.s===p.s&&a.f===0&&a.e==='Llegó'&&!a.pagada);if(a){a.pagada=true;a.paq=p.id}return true};
+const zonaDe=s=>{const z=s.n.replace(/^Depilación (de )?/i,'');return z[0].toUpperCase()+z.slice(1)};
+const conZona=(c,s)=>{if(!s?.seg)return;c.laser=c.laser||{zonas:[],ses:[]};const z=zonaDe(s);if(!c.laser.zonas.some(x=>norm(x)===norm(z)))c.laser.zonas.push(z)};
+const paqZona=(c,z)=>c.paq.filter(p=>{const s=de(servicios,p.s);return s&&s.seg&&norm(zonaDe(s))===norm(z)});
+const clienteDe=nom=>{let c=clientes.find(c=>norm(c.n)===norm(nom));if(!c){c={id:Date.now(),n:nom,tel:'',f:{},visitas:[],firma:false,laser:null,paq:[]};clientes.push(c)}return c};
+const dicePaq=p=>'Sesión '+p.usos.length+' de '+p.ses+' usada. '+(quedan(p)?(quedan(p)===1?'Queda ':'Quedan ')+quedan(p)+'.':'Terminó su paquete.');
 const pideforma=()=>`<fieldset class="formas"><legend>Forma de pago</legend>${FORMAS.map((f,i)=>`<label for="mf${i}"><input type="radio" name="mf" id="mf${i}" value="${f}">${f}</label>`).join('')}</fieldset>`;
 let mensaje='Hola, {nombre}. Te recordamos tu cita en Be Center mañana, {fecha}, a las {hora}: {servicio}. ¿Nos confirmas?';
-const NOV={semanas:[['1 al 7',20100],['8 al 14',21850],['15 al 21',23400],['22 al 30',26650]],serv:[['Masaje relajante',40],['Limpieza facial',34],['Depilación láser',30],['Facial hidratante',20],['Exfoliación corporal',15]],ocup:[['Mariana',74],['Sofía',68],['Elena',55]],cancel:11,clientes:96,regresan:61,prod:[['Crema hidratante',2380],['Bloqueador solar',2090],['Exfoliante corporal',980]],util:[['Septiembre',27400],['Octubre',30150],['Noviembre',33600]]};
+const NOV={semanas:[['1 al 7',20100],['8 al 14',21850],['15 al 21',23400],['22 al 30',26650]],serv:[['Masaje relajante',40],['Limpieza facial',34],['Depilación',30],['Facial hidratante',20],['Exfoliación corporal',15]],ocup:[['Carol',74],['Irma',68],['Yadira',55]],cancel:11,clientes:96,regresan:61,prod:[['Ampolletas antiacné SNS',2380],['Contorno de ojos Lifting Glacé Creacosmetica',2090],['Crema facial Hydrabalance hidratante Creacosmetica',980]],util:[['Septiembre',27400],['Octubre',30150],['Noviembre',33600]]};
 
 const CL={'Confirmada':'conf','Por confirmar':'pend','Llegó':'lleg'};
 const $=i=>document.getElementById(i);
@@ -181,7 +213,15 @@ const nserv=a=>esc(de(servicios,a.s).n),npers=a=>esc(de(personal,a.p).n),ncli=a=
 const eqde=a=>de(servicios,a.s).eq;
 // Dos citas chocan si se enciman y comparten persona, cabina o equipo.
 const choca=(n,xs)=>xs.find(o=>o.id!==n.id&&o.f===n.f&&(o.p===n.p||o.k===n.k||(eqde(n)&&eqde(o)===eqde(n)))&&n.m<fin(o)&&o.m<fin(n));
-const porque=(n,x)=>(x.p===n.p?de(personal,n.p).n+' ya tiene cita':x.k===n.k?'La cabina '+n.k+' está ocupada':de(equipos,eqde(n)).n+': lo está usando '+de(personal,x.p).n)+' de '+hora(x.m)+' a '+hora(fin(x))+'. Elige otro horario.';
+const minuto=t=>{const [h,m]=t.split(':');return +h*60+ +m},reloj=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const diasem=f=>new Date(FECHAS[f]+'T12:00').getDay();
+const bloqDe=(p,f)=>bloqueos.filter(b=>(!b.p||b.p===p)&&b.d1<=FECHAS[f]&&FECHAS[f]<=b.d2);
+// Por qué una persona no puede atender esa cita, o vacío si sí puede.
+const nopuede=n=>{const p=de(personal,n.p),h=p.hor[diasem(n.f)];
+  if(!h)return p.n+' no trabaja ese día.';if(n.m<h[0]||fin(n)>h[1])return p.n+' trabaja ese día de '+hora(h[0])+' a '+hora(h[1])+'.';
+  const b=bloqDe(n.p,n.f).find(b=>b.m1==null||n.m<b.m2&&b.m1<fin(n));return b?p.n+' tiene un bloqueo'+(b.m1==null?' todo el día':' de '+hora(b.m1)+' a '+hora(b.m2))+(b.n?': '+b.n:'')+'.':''};
+const huecos=(p,f)=>{const h=de(personal,p).hor[diasem(f)];if(!h)return [[540,1140,'No trabaja']];return [...(h[0]>540?[[540,h[0],'Fuera de horario']]:[]),...(h[1]<1140?[[h[1],1140,'Fuera de horario']]:[]),...bloqDe(p,f).map(b=>b.m1==null?[540,1140,b.n||'Bloqueo']:[b.m1,b.m2,b.n||'Bloqueo'])]};
+const porque=(n,x)=>(x.p===n.p?de(personal,n.p).n+' ya tiene cita':x.k===n.k?de(cabinas,n.k).n+' está ocupada':de(equipos,eqde(n)).n+': lo está usando '+de(personal,x.p).n)+' de '+hora(x.m)+' a '+hora(fin(x))+'. Elige otro horario.';
 const fcorta=t=>{const [y,m,d]=t.split('-');return +d+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][m-1]+' '+y};
 const cuantas=(n,u,v)=>n+' '+(n===1?u:v);
 const op=(xs,v)=>xs.map(([x,t])=>`<option value="${x}"${x===v?' selected':''}>${esc(t)}</option>`).join('');
@@ -193,33 +233,34 @@ const avisar=t=>{$('aviso').textContent=t||'';$('aviso').hidden=!t;if(t)$('aviso
 const ir=h=>{if(seccion()===h)pintar();else location.hash=h};
 
 const recordatorio=a=>{const d={nombre:de(clientes,a.c).n.split(' ')[0],fecha:DIAS[a.f],hora:hora(a.m),servicio:de(servicios,a.s).n.toLowerCase()};return esc(mensaje.replace(/\{(nombre|fecha|hora|servicio)\}/g,(_,k)=>d[k]))};
-const detalle=a=>`<div class="panel"><div><h2>${ncli(a)}</h2><p style="font-weight:500;margin-top:4px">${a.e}${a.pagada?', pagada':''}</p></div>
-<dl><dt>Servicio</dt><dd>${nserv(a)}, ${tprecio(a)}</dd><dt>Día</dt><dd>${DIAS[a.f]}</dd><dt>Horario</dt><dd>${hora(a.m)} a ${hora(fin(a))}</dd><dt>Atiende</dt><dd>${npers(a)}</dd><dt>Lugar</dt><dd>Cabina ${a.k}</dd>${eqde(a)?`<dt>Equipo</dt><dd>${esc(de(equipos,eqde(a)).n)}</dd>`:''}</dl>
-<div class="bot">${a.e!=='Llegó'?a.f?'':'<button class="lleno" data-e="Llegó">Ya llegó</button>':a.pagada?'':`<button class="lleno" data-cobrar="${a.id}">Cobrar</button>`}${a.e==='Por confirmar'?'<button data-e="Confirmada">Confirmar</button>':''}<button data-ficha="${a.c}">${de(servicios,a.s).seg?'Ver ficha y láser':'Ver ficha'}</button>${a.pagada?'':'<button data-e="x">Cancelar cita</button>'}</div>
+const detalle=a=>`<div class="panel"><div><h2>${ncli(a)}</h2><p style="font-weight:500;margin-top:4px">${a.e}${a.paq?', con sesión de paquete':a.pagada?', pagada':''}</p></div>
+<dl><dt>Servicio</dt><dd>${nserv(a)}, ${a.paq||conPaq(a)?'incluido en su paquete':tprecio(a)}</dd><dt>Día</dt><dd>${DIAS[a.f]}</dd><dt>Horario</dt><dd>${hora(a.m)} a ${hora(fin(a))}</dd><dt>Atiende</dt><dd>${npers(a)}</dd><dt>Lugar</dt><dd>${de(cabinas,a.k).n}</dd>${eqde(a)?`<dt>Equipo</dt><dd>${esc(de(equipos,eqde(a)).n)}</dd>`:''}</dl>
+<div class="bot">${a.e!=='Llegó'?a.f?'':'<button class="lleno" data-e="Llegó">Ya llegó</button>':a.pagada?'':conPaq(a)?`<button class="lleno" data-usa="${a.id}">Usar sesión del paquete</button><button data-cobrar="${a.id}">Cobrar aparte</button>`:`<button class="lleno" data-cobrar="${a.id}">Cobrar</button>`}${a.e==='Por confirmar'?'<button data-e="Confirmada">Confirmar</button>':''}<button data-ficha="${a.c}">${de(servicios,a.s).seg?'Ver ficha y láser':'Ver ficha'}</button>${a.pagada?'':'<button data-e="x">Cancelar cita</button>'}</div>
 <div><h3>Recordatorio por WhatsApp</h3><p class="msj">${recordatorio(a)}</p>${a.hoy?'<p class="chico" style="margin-top:8px">No se envía: la cita se agregó el mismo día.</p>':`<button class="lleno" data-wa="${a.id}" style="width:100%;margin-top:10px">${a.wa?'Enviar otra vez':'Enviar por WhatsApp'}</button><p class="chico" role="status" id="wa" style="margin-top:8px">${a.wa?'Simulado: marcado como enviado. No salió ningún mensaje.':'Se manda un día antes de la cita. En esta muestra el botón no envía nada.'}</p>`}</div></div>`;
 const formulario=()=>`<form class="panel" id="fcita"><h2>Nueva cita</h2>
 <label for="fc">Cliente<input id="fc" list="lc" autocomplete="off"></label><datalist id="lc">${clientes.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
 <label for="fs">Servicio<select id="fs">${op(servicios.map(x=>[x.id,x.n+', '+x.d+' min']))}</select></label>
 <label for="fp">Atiende<select id="fp">${op(personal.map(x=>[x.id,x.n]),ver[0]==='p'?+ver.slice(1):yo)}</select></label>
 <label for="fd">Día<select id="fd">${op(DIAS.map((x,i)=>[i,x]),dia)}</select></label>
-<label for="fk">Cabina<select id="fk">${op([1,2,3].map(x=>[x,'Cabina '+x]))}</select></label>
-<label for="fm">Hora<select id="fm">${op(Array.from({length:20},(_,i)=>[540+i*30,hora(540+i*30)]))}</select></label>
+<label for="fk">Cabina<select id="fk">${op(cabinas.map(x=>[x.id,x.n]),servicios[0].k)}</select></label>
+<label for="fm">Hora<select id="fm">${op(Array.from({length:40},(_,i)=>[540+i*15,hora(540+i*15)]))}</select></label>
 <div class="bot"><button class="lleno">Guardar cita</button><button type="button" id="volver">Volver</button></div></form>`;
 
 const V={
 agenda(){
   const movil=cel.matches,a=de(citas,sel),pid=ver[0]==='p'?+ver.slice(1):0;
   const mias=citas.filter(x=>!pid||x.p===pid).sort((x,y)=>x.f-y.f||x.m-y.m);
-  const quien=x=>ver==='cabinas'?'Cabina '+x.k:npers(x);
+  const quien=x=>ver==='cabinas'?de(cabinas,x.k).n:npers(x);
   const fila=x=>`<button class="fila" data-id="${x.id}" aria-expanded="${x.id===sel}"><b>${hora(x.m)}</b><span><i>${ncli(x)}</i><span class="chico">${nserv(x)}${pid?'':', '+quien(x)}</span></span><span class="et ${CL[x.e]}">${x.e}</span></button>${x.id===sel?detalle(x):''}`;
   const lista=f=>mias.filter(x=>x.f===f).map(fila).join('')||'<p class="chico" style="padding:10px 0">Sin citas.</p>';
-  if(movil)return `<div id="lista">${forma?formulario():modo==='dia'?lista(dia):DIAS.map((t,i)=>`<h3 class="diat">${t}</h3>${lista(i)}`).join('')}</div>`;
-  const bloque=(x,alto)=>`<button class="cita ${CL[x.e]}" data-id="${x.id}" aria-pressed="${x.id===sel&&!forma}"${alto?` style="top:${(x.m-540)*76/60+1}px;height:${dur(x)*76/60-3}px"`:''}><b>${hora(x.m)} ${ncli(x)}</b>${!alto||dur(x)>=45?`<span>${nserv(x)}</span>`:''}${!alto?`<span>${quien(x)}</span>`:dur(x)>=60?`<span>${x.e}</span>`:''}</button>`;
+  const avisos=f=>bloqueos.filter(b=>b.d1<=FECHAS[f]&&FECHAS[f]<=b.d2&&(!pid||!b.p||b.p===pid)).map(b=>`<p class="chico" style="padding:6px 0"><b style="font-weight:500">${b.p?esc(de(personal,b.p).n)+' no atiende':'Nadie atiende'}</b> ${b.m1==null?'en todo el día':'de '+hora(b.m1)+' a '+hora(b.m2)}${b.n?', '+esc(b.n):''}</p>`).join('');
+  if(movil)return `<div id="lista">${forma?formulario():modo==='dia'?avisos(dia)+lista(dia):DIAS.map((t,i)=>`<h3 class="diat">${t}</h3>${avisos(i)}${lista(i)}`).join('')}</div>`;
+  const bloque=(x,alto)=>`<button class="cita ${CL[x.e]}${alto&&dur(x)<30?' corta':''}" data-id="${x.id}" aria-pressed="${x.id===sel&&!forma}"${alto?` style="top:${(x.m-540)*120/60+1}px;height:${dur(x)*120/60-3}px"`:''}><b>${hora(x.m)} ${ncli(x)}</b><span>${nserv(x)}</span>${!alto?`<span>${quien(x)}</span>`:dur(x)>=45?`<span>${x.e}</span>`:''}</button>`;
   const lado=`<aside>${forma?formulario():a?detalle(a):'<p class="panel">Elige una cita para ver sus datos.</p>'}</aside>`;
   if(modo==='sem'&&!pid)return `<div class="dos"><div class="sem">${DIAS.map((t,i)=>`<div><div class="t">${t.split(' ').slice(0,2).join(' ')}</div>${mias.filter(x=>x.f===i).map(x=>bloque(x)).join('')||'<p class="chico">Sin citas</p>'}</div>`).join('')}</div>${lado}</div>`;
-  const cs=modo==='sem'?DIAS.map((t,i)=>[t.split(' ').slice(0,2).join(' '),x=>x.f===i]):(ver==='cabinas'?[1,2,3].map(k=>['Cabina '+k,x=>x.k===k]):personal.filter(p=>!pid||p.id===pid).map(p=>[esc(p.n),x=>x.p===p.id])).map(([t,f])=>[t,x=>x.f===dia&&f(x)]);
+  const cs=modo==='sem'?DIAS.map((t,i)=>[t.split(' ').slice(0,2).join(' '),x=>x.f===i,pid,i]):(ver==='cabinas'?cabinas.map(k=>[k.n,x=>x.k===k.id]):personal.filter(p=>!pid||p.id===pid).map(p=>[esc(p.n),x=>x.p===p.id,p.id,dia])).map(([t,f,p,d])=>modo==='sem'?[t,f,p,d]:[t,x=>x.f===dia&&f(x),p,d]);
   return `<div class="dos"><div id="dia" style="grid-template-columns:48px repeat(${cs.length},minmax(${modo==='sem'?120:150}px,1fr))"><span></span>${cs.map(([t,f])=>`<div class="t">${t}${modo==='sem'?'':` <span class="chico">${cuantas(mias.filter(f).length,'cita','citas')}</span>`}</div>`).join('')}
-<div class="horas">${Array.from({length:10},(_,i)=>`<div>${9+i}:00</div>`).join('')}</div>${cs.map(([,f])=>'<div class="col">'+mias.filter(f).map(x=>bloque(x,1)).join('')+'</div>').join('')}</div>${lado}</div>`;
+<div class="horas">${Array.from({length:10},(_,i)=>`<div>${9+i}:00</div>`).join('')}</div>${cs.map(([,f,p,d])=>'<div class="col">'+(p?huecos(p,d).map(([a,b,t])=>`<div class="nodisp" style="top:${(a-540)*2}px;height:${(b-a)*2}px">${esc(t)}</div>`).join(''):'')+mias.filter(f).map(x=>bloque(x,1)).join('')+'</div>').join('')}</div>${lado}</div>`;
 },
 fichas(){
   const c=de(clientes,cli);
@@ -229,23 +270,25 @@ fichas(){
 <label class="chk" for="firma"><input type="checkbox" id="firma"${c.firma?' checked':''}>Consentimiento y aviso de privacidad firmados</label>
 <div class="campos" style="margin-top:12px">${campos.filter(x=>x.on).map(x=>`<label for="c-${x.id}">${esc(x.n)}${respuesta(x,c.f[x.id]||'')}</label>`).join('')}</div>
 <div style="margin-top:12px"><button data-preguntas="1">Cambiar las preguntas</button></div>
-${laser(c)}<h2 class="mas">Visitas</h2>
+${paquetes(c)}${laser(c)}<h2 class="mas">Visitas</h2>
 <form id="fnota"><label for="nota">Nota de hoy<textarea id="nota" rows="2"></textarea></label><button class="lleno" style="margin-top:10px">Guardar nota</button></form>
 <div style="margin-top:12px">${c.visitas.map(([d,s,n])=>`<div class="lin"><span><b>${esc(s)}</b><span style="overflow-wrap:anywhere">${esc(n)}</span></span><span class="chico">${d}</span></div>`).join('')||'<p class="chico">Todavía no tiene visitas registradas.</p>'}</div></section></div>`;
 },
 ventas(){
-  const pc=citas.filter(a=>a.f===0&&a.e==='Llegó'&&!a.pagada),a=cobro&&de(citas,cobro),en=productos.filter(p=>!p.fuera);
-  return `<div class="par"><section>${pc.length?`<h2>Por cobrar</h2>${pc.map(x=>`<div class="lin"><span><b>${ncli(x)}</b>${nserv(x)}, ${tprecio(x)}</span><button data-cobrar="${x.id}">Cobrar</button></div>`).join('')}`:''}
+  const pc=citas.filter(a=>a.f===0&&a.e==='Llegó'&&!a.pagada),a=cobro&&de(citas,cobro),en=productos.filter(p=>!p.fuera),pl=planes,t=a?'cita':tv;
+  return `<div class="par"><section>${pc.length?`<h2>Por cobrar</h2>${pc.map(x=>`<div class="lin"><span><b>${ncli(x)}</b>${nserv(x)}, ${conPaq(x)?`<span class="chico">en su paquete ${quedan(conPaq(x))===1?'queda':'quedan'} ${quedan(conPaq(x))} de ${conPaq(x).ses}</span>`:tprecio(x)}</span>${conPaq(x)?`<button data-usa="${x.id}">Usar sesión</button>`:`<button data-cobrar="${x.id}">Cobrar</button>`}</div>`).join('')}`:''}
 <h2${pc.length?' class="mas"':''}>Ventas de hoy</h2>${movs.map(m=>`<div class="lin"><span><b>${esc(m.n)}</b><span class="chico">${m.f}</span></span><span>${pesos(m.x)}</span></div>`).join('')}</section>
 <section><form class="panel" id="fventa"><h2 style="margin:0">${a?'Cobrar cita':'Registrar venta'}</h2>
-${a||otro||!en.length?'':`<label for="vp">Producto<select id="vp">${op(en.map(p=>[p.id,p.n+', '+pesos(p.v)+(p.q?', quedan '+p.q:', agotado')]))}</select></label><label for="vq">Piezas<input id="vq" inputmode="numeric" autocomplete="off" value="1"></label>`}
-${a||otro||!en.length?`<label for="mn">Concepto<input id="mn" autocomplete="off" value="${a?nserv(a)+', '+ncli(a):''}"></label><label for="mx">Monto en pesos<input id="mx" inputmode="decimal" autocomplete="off" value="${a?precio(a).x:''}"${a&&precio(a).promo?' aria-describedby="mpr"':''}></label>${a&&precio(a).promo?`<p class="msj" id="mpr"><b style="font-weight:600">${esc(precio(a).promo.n)}</b><br>Se aplicó sola. El precio normal es ${pesos(precio(a).antes)}.</p>`:''}`:''}
+${a?'':`<div class="ver tv" role="group" aria-label="Qué se vende">${[['prod','Producto'],['paq','Paquete'],['otro','Otro cobro']].map(([k,x])=>`<button type="button" data-tv="${k}" aria-pressed="${k===tv}">${x}</button>`).join('')}</div>`}
+${t==='paq'?`<label for="vk_">Paquete<select id="vk_">${op(pl.map(p=>[p.id,p.n+', '+p.ses+' sesiones, '+pesos(p.p)]))}</select></label><label for="vcli">Cliente<input id="vcli" list="lcv" autocomplete="off"></label><datalist id="lcv">${clientes.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>`:''}
+${t!=='prod'?'':!en.length?'<p>No hay productos para vender.</p>':`<label for="vp">Producto<select id="vp">${op(en.map(p=>[p.id,p.n+', '+pesos(p.v)+(p.q?', quedan '+p.q:', agotado')]))}</select></label><label for="vq">Piezas<input id="vq" inputmode="numeric" autocomplete="off" value="1"></label>`}
+${t==='cita'||t==='otro'?`<label for="mn">Concepto<input id="mn" autocomplete="off" value="${a?nserv(a)+', '+ncli(a):''}"></label><label for="mx">Monto en pesos<input id="mx" inputmode="decimal" autocomplete="off" value="${a?precio(a).x:''}"${a&&precio(a).promo?' aria-describedby="mpr"':''}></label>${a&&precio(a).promo?`<p class="msj" id="mpr"><b style="font-weight:600">${esc(precio(a).promo.n)}</b><br>Se aplicó sola. El precio normal es ${pesos(precio(a).antes)}.</p>`:''}`:''}
 ${pideforma()}
-<div class="bot"><button class="lleno">${a?'Registrar cobro':'Guardar venta'}</button>${a?'<button type="button" id="nocobro">Volver</button>':en.length?`<button type="button" id="otro">${otro?'Vender un producto':'Cobrar otra cosa'}</button>`:''}</div></form></section></div>`;
+<div class="bot"><button class="lleno">${a?'Registrar cobro':'Guardar venta'}</button>${a?'<button type="button" id="nocobro">Volver</button>':''}</div></form></section></div>`;
 },
 inventario(){
   const xs=enInv(cat),venta=cat==='venta',mueble=cat==='mueble';
-  const nota=venta?'Las piezas bajan solas al vender. Cuando llegue mercancía, escribe cuántas en Llegaron y guarda. '+(adm?'El costo y el precio se cambian en Finanzas.':'Administración agrega o quita productos.'):mueble?'Lo que hay en el spa, dónde está y en qué estado.':'Lo que se usa en los tratamientos. Baja la cantidad cuando se acabe o se abra uno.';
+  const nota=venta?'Las piezas bajan solas al vender. Cuando llegue mercancía, escribe cuántas en Llegaron y guarda. '+(adm?'El costo y el precio se cambian en Finanzas.':duena()+' agrega o quita productos.'):mueble?'Lo que hay en el spa, dónde está y en qué estado.':'Lo que se usa en los tratamientos. Baja la cantidad cuando se acabe o se abra uno.';
   return `<div class="ver pest" role="group" aria-label="Inventario que se muestra">${Object.entries(INV).map(([k,[t]])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${t}</button>`).join('')}</div>
 <p style="margin-bottom:8px">${nota}</p>${adm?`<p><b style="font-weight:500">Valor a precio de costo: ${pesos(suma(xs.map(x=>x.q*x.c)))}</b></p>`:''}
 <div class="herr"><label for="binv">Buscar por nombre<input id="binv" type="search" autocomplete="off" value="${esc(binv)}"></label><button id="bajar">Descargar listado</button></div>
@@ -255,18 +298,18 @@ ${venta&&!adm?'':`<form class="panel mas" id="finv"><h2 style="margin:0">${venta
 },
 finanzas(){
   const m=mes(),lin=(t,x,c)=>`<div class="lin ${c||''}"><span><b>${t}</b></span><span>${pesos(x)}</span></div>`;
-  return `<p class="nota">Cifras inventadas. Solo el perfil de Administración ve esta sección. <button id="salir" style="margin:6px 0 0 6px">Salir de Administración</button></p>
+  return `<p class="nota">Costos, gastos y totales inventados. Solo ${esc(duena())} ve esta sección. <button id="salir" style="margin:6px 0 0 6px">Cerrar la parte privada</button></p>
 <div class="cifras"><div><b>${pesos(m.queda)}</b>Utilidad de diciembre</div><div><b>${pesos(m.px-m.pc)}</b>Utilidad de productos</div><div><b>${pesos(m.fi+m.ge)}</b>Gastos del mes</div></div>
 <section><h2>Productos</h2>${m.prod.filter(o=>!o.p.fuera).map(({p,q,x,c})=>`<div class="prod"><label for="pn_${p.id}">Producto<input id="pn_${p.id}" data-prod="${p.id}" data-k="n" autocomplete="off" value="${esc(p.n)}"></label><label for="pc_${p.id}">Te cuesta<input id="pc_${p.id}" data-prod="${p.id}" data-k="c" inputmode="decimal" autocomplete="off" value="${p.c}"></label><label for="pv_${p.id}">Lo vendes<input id="pv_${p.id}" data-prod="${p.id}" data-k="v" inputmode="decimal" autocomplete="off" value="${p.v}"></label><span>Ganas por pieza<b>${pesos(p.v-p.c)}</b></span><button data-qprod="${p.id}" aria-label="Quitar ${esc(p.n)}">Quitar</button><span style="grid-column:1/-1;min-height:0" class="chico">En diciembre: ${cuantas(q,'pieza','piezas')}, utilidad de ${pesos(x-c)}</span></div>`).join('')||'<p class="chico" style="margin-bottom:14px">Todavía no hay productos.</p>'}
 <form id="fprod" class="prod" style="border:0"><label for="np">Producto nuevo<input id="np" autocomplete="off"></label><label for="nc">Te cuesta<input id="nc" inputmode="decimal" autocomplete="off"></label><label for="nv">Lo vendes<input id="nv" inputmode="decimal" autocomplete="off"></label><label for="nq">Piezas<input id="nq" inputmode="numeric" autocomplete="off"></label><button class="lleno">Agregar</button></form></section>
 <div class="par mas"><section><h2>Gastos fijos</h2><p class="chico" style="margin-bottom:12px">Se restan completos cada mes.</p>${fijos.map(g=>`<div class="fijo"><span>${esc(g.n)}</span><input data-fijo="${g.id}" id="gf${g.id}" aria-label="Monto de ${esc(g.n)}" inputmode="decimal" autocomplete="off" value="${g.x}"><button data-qfijo="${g.id}" aria-label="Quitar ${esc(g.n)}">Quitar</button></div>`).join('')}
 <h2 class="mas">Gastos generales</h2>${gastos.map(g=>`<div class="lin"><span><b>${esc(g.n)}</b><span class="chico">${g.d} dic, ${g.f}</span></span><span>${pesos(g.x)} <button data-qgasto="${g.id}" aria-label="Quitar ${esc(g.n)}" style="padding:0 12px;margin-left:8px">Quitar</button></span></div>`).join('')||'<p class="chico">Sin gastos este mes.</p>'}</section>
 <section><form class="panel" id="fgasto"><h2 style="margin:0">Registrar gasto</h2><label for="gt">Tipo<select id="gt"><option value="g">General, una sola vez</option><option value="f">Fijo, cada mes</option></select></label><label for="gn">Concepto<input id="gn" autocomplete="off"></label><label for="gx">Monto en pesos<input id="gx" inputmode="decimal" autocomplete="off"></label><label for="gp" id="lgp">Forma de pago<select id="gp">${op(FORMAS.map(f=>[f,f]))}</select></label><p class="chico">La compra de productos para vender no va aquí: su costo se resta solo cuando se venden. Los insumos de cabina y el mobiliario sí.</p><div><button class="lleno">Guardar gasto</button></div></form>
-<h2 class="mas">Cómo sale la utilidad</h2>${lin('Servicios y otros cobros',m.serv)}${lin('Venta de productos',m.px)}${lin('Costo de los productos vendidos',-m.pc)}${lin('Gastos fijos',-m.fi)}${lin('Gastos generales',-m.ge)}${lin('Utilidad de diciembre',m.queda,'res')}<p class="chico">Ventas del 1 al 28 de diciembre, con los gastos fijos del mes completo.</p>
+<h2 class="mas">Cómo sale la utilidad</h2>${lin('Servicios y otros cobros',m.serv)}${lin('Venta de paquetes',m.pk)}${lin('Venta de productos',m.px)}${lin('Costo de los productos vendidos',-m.pc)}${lin('Costo de los paquetes vendidos',-m.pkc)}${lin('Gastos fijos',-m.fi)}${lin('Gastos generales',-m.ge)}${lin('Utilidad de diciembre',m.queda,'res')}<p class="chico">Ventas del 1 al 28 de diciembre, con los gastos fijos del mes completo.</p>
 <h2 class="mas">Corte de hoy</h2>${FORMAS.map(f=>lin(f,suma(movs.filter(m=>m.f===f).map(m=>m.x))-suma(gastos.filter(g=>g.d===28&&g.f===f).map(g=>g.x)))).join('')}<p class="chico" style="margin-top:10px">Ventas menos gastos generales de hoy. No incluye gastos fijos.</p></section></div>`;
 },
 puerta(){
-  return `<form class="panel puerta" id="fclave"><h2>Solo Administración</h2><p>Los costos, los gastos, la utilidad, las estadísticas y las promociones solo se abren con esta contraseña.</p><label for="clave">Contraseña<input id="clave" type="password" autocomplete="off"></label><div><button class="lleno">Entrar</button></div>
+  return `<form class="panel puerta" id="fclave"><h2>Solo para ${esc(duena())}</h2><p>Los costos, los gastos, la utilidad, las estadísticas y las promociones solo se abren con esta contraseña.</p><label for="clave">Contraseña<input id="clave" type="password" autocomplete="off"></label><div><button class="lleno">Entrar</button></div>
 <p class="msj"><b style="font-weight:600">Contraseña de ejemplo: ${CLAVE}</b><br>Esta muestra es pública, así que la contraseña todavía no protege nada. No escribas aquí una contraseña tuya.</p></form>`;
 },
 estadisticas(){
@@ -279,11 +322,14 @@ estadisticas(){
 <div class="par"><section><h2>Ingresos por semana</h2>${barras(NOV.semanas,pesos,tope(NOV.semanas))}</section><section><h2>Servicios más vendidos</h2>${barras(NOV.serv,n=>n+' citas',tope(NOV.serv))}</section><section><h2>Utilidad por mes</h2>${barras(NOV.util,pesos,tope(NOV.util))}</section><section><h2>Utilidad por producto</h2>${barras(NOV.prod,pesos,tope(NOV.prod))}</section><section><h2>Tiempo ocupado por persona</h2>${barras(NOV.ocup,n=>n+'%',100)}</section></div>`;
 },
 ajustes(){
-  return `<p class="nota">Lo que cambies aquí se refleja en las demás secciones de esta muestra. Pruébalo: cambia un precio o una pregunta de la ficha.</p>
-${promociones()}<div class="par mas"><section><h2>Servicios</h2>${servicios.map(s=>`<div class="serv"><label for="sn${s.id}">Nombre<input id="sn${s.id}" data-serv="${s.id}" data-k="n" autocomplete="off" value="${esc(s.n)}"></label><label for="sd${s.id}">Minutos<input id="sd${s.id}" data-serv="${s.id}" data-k="d" inputmode="numeric" value="${s.d}"></label><label for="sp${s.id}">Precio<input id="sp${s.id}" data-serv="${s.id}" data-k="p" inputmode="decimal" value="${s.p}"></label><button data-qserv="${s.id}" aria-label="Quitar ${esc(s.n)}">Quitar</button></div><div class="serv2"><label for="se${s.id}">Usa equipo<select id="se${s.id}" data-serveq="${s.id}">${op([[0,'Ninguno'],...equipos.map(x=>[x.id,x.n])],s.eq)}</select></label><label class="chk" for="sg${s.id}"><input type="checkbox" id="sg${s.id}" data-seg="${s.id}"${s.seg?' checked':''}>Lleva potencia por zona</label></div>`).join('')}<button id="mserv">Agregar servicio</button></section>
+  return `<p class="nota">Lo que cambies aquí se refleja en las demás secciones de esta muestra. Pruébalo: cambia un precio o una pregunta de la ficha. Donde dice de ejemplo, falta la duración o el precio real.</p>
+${promociones()}<div class="par mas"><section><h2>Servicios</h2>${servicios.map(s=>`<details id="ds${s.id}"${abiertos.has('ds'+s.id)?' open':''}><summary id="su${s.id}">${resServ(s)}</summary><div class="serv"><label for="sn${s.id}">Nombre<input id="sn${s.id}" data-serv="${s.id}" data-k="n" autocomplete="off" value="${esc(s.n)}"></label><label for="sd${s.id}">Minutos<input id="sd${s.id}" data-serv="${s.id}" data-k="d" inputmode="numeric" value="${s.d}"></label><label for="sp${s.id}">Precio<input id="sp${s.id}" data-serv="${s.id}" data-k="p" inputmode="decimal" value="${s.p}"></label><button data-qserv="${s.id}" aria-label="Quitar ${esc(s.n)}">Quitar</button></div><div class="serv2"><label for="se${s.id}">Usa equipo<select id="se${s.id}" data-serveq="${s.id}">${op([[0,'Ninguno'],...equipos.map(x=>[x.id,x.n])],s.eq)}</select></label><label for="sk${s.id}">Cabina<select id="sk${s.id}" data-servk="${s.id}">${op(cabinas.map(x=>[x.id,x.n]),s.k)}</select></label><label class="chk" for="sg${s.id}"><input type="checkbox" id="sg${s.id}" data-seg="${s.id}"${s.seg?' checked':''}>Lleva potencia por zona</label><label class="chk" for="sw${s.id}"><input type="checkbox" id="sw${s.id}" data-web="${s.id}"${s.web?' checked':''}>Se reserva en línea</label></div></details>`).join('')}<button id="mserv">Agregar servicio</button></section>
+<section><h2>Paquetes</h2>${planes.map(p=>`<details id="dp${p.id}"${abiertos.has('dp'+p.id)?' open':''}><summary id="ku${p.id}">${resPlan(p)}</summary><div class="campos" style="grid-template-columns:1fr 1fr;gap:10px"><label for="kn${p.id}" style="grid-column:1/-1">Nombre<input id="kn${p.id}" data-plan="${p.id}" data-k="n" autocomplete="off" value="${esc(p.n)}"></label><label for="kv${p.id}" style="grid-column:1/-1">Servicio<select id="kv${p.id}" data-plan="${p.id}" data-k="s">${op(servicios.map(s=>[s.id,s.n]),p.s)}</select></label><label for="ks${p.id}">Sesiones<input id="ks${p.id}" data-plan="${p.id}" data-k="ses" inputmode="numeric" autocomplete="off" value="${p.ses}"></label><label for="kp${p.id}">Precio<input id="kp${p.id}" data-plan="${p.id}" data-k="p" inputmode="decimal" autocomplete="off" value="${p.p}"></label>${adm?`<label for="kc${p.id}">Te cuesta<input id="kc${p.id}" data-plan="${p.id}" data-k="c" inputmode="decimal" autocomplete="off" value="${p.c}"></label>`:''}</div><button data-qplan="${p.id}" style="margin:12px 0 16px" aria-label="Quitar ${esc(p.n)}">Quitar</button></details>`).join('')}<button id="mplan" style="margin-top:14px">Agregar paquete</button></section>
 <section>${preguntas()}</section>
-<section><h2>Personal</h2>${personal.map(p=>`<div class="uno"><input data-pers="${p.id}" id="pn${p.id}" aria-label="Nombre" autocomplete="off" value="${esc(p.n)}"><button data-qpers="${p.id}" aria-label="Quitar a ${esc(p.n)}">Quitar</button></div>`).join('')}<button id="mpers">Agregar persona</button></section>
-<section><h2>Equipos</h2><p style="margin-bottom:10px">Hay uno de cada uno. La agenda no deja usar el mismo equipo en dos citas a la vez.</p>${equipos.map(x=>`<div class="lin"><b>${esc(x.n)}</b><span class="chico">${esc(servicios.filter(y=>y.eq===x.id).map(y=>y.n).join(', ')||'Sin servicios')}</span></div>`).join('')}<form id="fequipo" class="uno" style="margin-top:10px"><input id="nequipo" aria-label="Nombre del equipo nuevo" placeholder="Equipo nuevo" autocomplete="off"><button>Agregar</button></form></section>
+<section><h2>Personal y horarios</h2>${personal.map(p=>`<details id="pe${p.id}"${abiertos.has('pe'+p.id)?' open':''}><summary id="pu${p.id}">${resPers(p)}</summary><div class="uno"><input data-pers="${p.id}" id="pn${p.id}" aria-label="Nombre" autocomplete="off" value="${esc(p.n)}">${p.due?'':`<button data-qpers="${p.id}" aria-label="Quitar a ${esc(p.n)}">Quitar</button>`}</div>${[1,2,3,4,5,6,0].map(i=>{const h=p.hor[i],n=SEMANA[i];return `<div class="hor"><label class="chk" for="hd${p.id}-${i}"><input type="checkbox" id="hd${p.id}-${i}" data-hor="${p.id}" data-i="${i}" data-k="d"${h?' checked':''}>${n}</label>${h?`<input type="time" min="09:00" max="19:00" step="900" id="ha${p.id}-${i}" data-hor="${p.id}" data-i="${i}" data-k="0" aria-label="Entrada del ${n}" value="${reloj(h[0])}"><input type="time" min="09:00" max="19:00" step="900" id="hb${p.id}-${i}" data-hor="${p.id}" data-i="${i}" data-k="1" aria-label="Salida del ${n}" value="${reloj(h[1])}">`:'<span class="chico">No trabaja</span>'}</div>`}).join('')}</details>`).join('')}<button id="mpers" style="margin-top:14px">Agregar persona</button>
+<h2 class="mas">Bloqueos de horario</h2><p style="margin-bottom:8px">Vacaciones, permisos o descansos. En esas horas no se puede agendar.</p>${bloqueos.map(b=>`<div class="lin"><span><b>${b.p?esc(de(personal,b.p).n):'Todas'}${b.n?', '+esc(b.n):''}</b><span class="chico">${fcorta(b.d1)}${b.d2!==b.d1?' al '+fcorta(b.d2):''}, ${b.m1==null?'todo el día':hora(b.m1)+' a '+hora(b.m2)}</span></span><button data-qbloq="${b.id}" aria-label="Quitar bloqueo ${esc(b.n)}">Quitar</button></div>`).join('')||'<p class="chico">No hay bloqueos.</p>'}
+<form class="panel" id="fbloq" style="margin-top:16px"><h3 style="margin:0">Bloqueo nuevo</h3><div class="campos" style="grid-template-columns:1fr 1fr"><label for="bp">Quién<select id="bp">${op([...personal.map(p=>[p.id,p.n]),[0,'Todas']],yo)}</select></label><label for="bn">Motivo<input id="bn" autocomplete="off"></label><label for="b1">Desde<input id="b1" type="date" value="${HOY}"></label><label for="b2">Hasta<input id="b2" type="date" value="${HOY}"></label><label class="chk" for="bt" style="grid-column:1/-1"><input type="checkbox" id="bt" checked>Todo el día</label><label for="bm1" hidden>De<input id="bm1" type="time" value="13:00"></label><label for="bm2" hidden>A<input id="bm2" type="time" value="14:00"></label></div><div><button class="lleno">Guardar bloqueo</button></div></form></section>
+<section><h2>Equipos</h2><p style="margin-bottom:10px">Hay uno de cada uno. La agenda no deja usar el mismo equipo en dos citas a la vez.</p>${equipos.map(x=>`<div class="lin"><b>${esc(x.n)}</b><span class="chico">${cuantas(servicios.filter(y=>y.eq===x.id).length,'servicio','servicios')}</span></div>`).join('')}<form id="fequipo" class="uno" style="margin-top:10px"><input id="nequipo" aria-label="Nombre del equipo nuevo" placeholder="Equipo nuevo" autocomplete="off"><button>Agregar</button></form></section>
 <section><h2>Mensaje de WhatsApp</h2><label for="msj">Recordatorio un día antes<textarea id="msj" rows="4">${esc(mensaje)}</textarea></label><p class="chico" style="margin-top:8px">Las palabras entre llaves se llenan solas: {nombre}, {fecha}, {hora} y {servicio}.</p></section></div>`;
 }};
 function respuesta(x,v){
@@ -302,10 +348,15 @@ ${venta?num_(x,'q','Quedan')+`<label for="ll${x.id}">Llegaron<input id="ll${x.id
 ${mueble?`<label class="an" for="il${x.id}">Lugar<input id="il${x.id}" data-inv="${x.id}" data-k="lugar" autocomplete="off" value="${esc(x.lugar)}"></label><label class="an" for="ie${x.id}" style="width:190px">Estado<select id="ie${x.id}" data-inv="${x.id}" data-k="est">${op(ESTADOS.map(e=>[e,e]),x.est)}</select></label>`:num_(x,'min','Avisar con')}
 ${adm&&!venta?num_(x,'c','Te cuesta'):''}${venta&&!adm?'':`<button ${venta?'data-qprod':'data-qinv'}="${x.id}" aria-label="Eliminar ${esc(x.n)}">Eliminar</button>`}</div>`).join('')||`<p class="chico" style="padding:14px 0">${binv.trim()?'No hay nada con ese nombre.':'Todavía no hay nada aquí.'}</p>`;
 }
+const abiertos=new Set(),SEMANA=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const resPers=p=>`<b>${esc(p.n)}</b><span>${p.due?'Con parte privada, ':''}${cuantas(p.hor.filter(Boolean).length,'día','días')} a la semana</span>`;
+const afectadas=()=>citas.filter(a=>a.e!=='Llegó'&&nopuede(a));
+const dicecitas=xs=>xs.map(a=>de(clientes,a.c).n+', '+DIAS[a.f].split(' ').slice(0,2).join(' ')+' a las '+hora(a.m)).join('; ');
+const resServ=s=>`<b>${esc(s.n)}</b><span>${s.d} min, ${pesos(s.p)}${s.ej?', de ejemplo':''}${s.web?'':', solo en el spa'}</span>`,resPlan=p=>`<b>${esc(p.n)}</b><span>${p.ses} sesiones, ${pesos(p.p)}</span>`;
 function promociones(){
   const xs=promos.map(p=>`<div class="lin"><span><b>${esc(p.n)}</b>${esc(p.servs.map(i=>de(servicios,i)).filter(Boolean).map(s=>s.n+', '+pesos(conPromo(s,p))).join('; '))}<span class="chico" style="display:block">${p.a<HOY?'Terminada':p.de>HOY?'Programada':'Activa'}, del ${fcorta(p.de)} al ${fcorta(p.a)}</span></span>${adm?`<button data-qpromo="${p.id}" aria-label="Quitar ${esc(p.n)}">Quitar</button>`:''}</div>`).join('')||'<p class="chico">No hay promociones.</p>';
-  return `<section id="promos"><h2>Promociones</h2><div class="par"><div><p style="margin-bottom:8px">Al cobrar, el precio de promoción sale solo en las fechas que elijas.</p>${xs}</div>${adm?`<form class="panel" id="fpromo"><h3 style="margin:0">Promoción nueva</h3><label for="on">Nombre<input id="on" autocomplete="off" placeholder="Por ejemplo, masajes de enero"></label><fieldset class="formas"><legend>Servicios</legend>${servicios.map(s=>`<label for="os${s.id}"><input type="checkbox" name="os" id="os${s.id}" value="${s.id}">${esc(s.n)}</label>`).join('')}</fieldset>
-<div class="campos" style="grid-template-columns:1fr 1fr"><label for="ok_">Descuento<select id="ok_"><option value="f">Precio fijo</option><option value="p">Porcentaje</option></select></label><label for="ox"><span id="lox">Precio en pesos</span><input id="ox" inputmode="decimal" autocomplete="off"></label><label for="ode">Desde<input id="ode" type="date" value="${HOY}"></label><label for="oa">Hasta<input id="oa" type="date"></label></div><div><button class="lleno">Guardar promoción</button></div></form>`:'<div class="panel"><p>Solo Administración puede crear o quitar promociones.</p><div><button id="entrar">Entrar con contraseña</button></div></div>'}</div></section>`;
+  return `<section id="promos"><h2>Promociones</h2><div class="par"><div><p style="margin-bottom:8px">Al cobrar, el precio de promoción sale solo en las fechas que elijas.</p>${xs}</div>${adm?`<form class="panel" id="fpromo"><h3 style="margin:0">Promoción nueva</h3><label for="on">Nombre<input id="on" autocomplete="off" placeholder="Por ejemplo, masajes de enero"></label><fieldset class="formas"><legend>Servicios</legend><div class="elige">${servicios.map(s=>`<label for="os${s.id}"><input type="checkbox" name="os" id="os${s.id}" value="${s.id}">${esc(s.n)}</label>`).join('')}</div></fieldset>
+<div class="campos" style="grid-template-columns:1fr 1fr"><label for="ok_">Descuento<select id="ok_"><option value="f">Precio fijo</option><option value="p">Porcentaje</option></select></label><label for="ox"><span id="lox">Precio en pesos</span><input id="ox" inputmode="decimal" autocomplete="off"></label><label for="ode">Desde<input id="ode" type="date" value="${HOY}"></label><label for="oa">Hasta<input id="oa" type="date"></label></div><div><button class="lleno">Guardar promoción</button></div></form>`:`<div class="panel"><p>Solo ${esc(duena())} puede crear o quitar promociones.</p><div><button id="entrar">Entrar con contraseña</button></div></div>`}</div></section>`;
 }
 function preguntas(){
   const en=campos.filter(x=>x.on),fuera=campos.filter(x=>!x.on);
@@ -313,13 +364,17 @@ function preguntas(){
 <form id="fcampo" class="uno"><input id="ncampo" aria-label="Pregunta nueva" placeholder="Pregunta nueva" autocomplete="off"><button class="lleno">Agregar</button></form>
 ${fuera.length?`<h3 style="margin-top:18px">Preguntas quitadas</h3><p class="chico">Las respuestas que ya tenían no se borran.</p>${fuera.map(x=>`<div class="lin"><span>${esc(x.n)}</span><button data-vuelve="${x.id}" aria-label="Volver a poner ${esc(x.n)}">Volver a poner</button></div>`).join('')}`:''}`;
 }
+function paquetes(c){
+  if(!c.paq.length)return '';
+  return `<h2 class="mas">Paquetes</h2>${c.paq.map(p=>`<div class="paq"><div class="lin" style="border:0;padding:0;min-height:0"><span><b>${esc(p.n)}</b><span class="chico">Comprado el ${fcorta(p.fecha)}</span></span><b>${quedan(p)?(quedan(p)===1?'Queda ':'Quedan ')+quedan(p)+' de '+p.ses:'Terminado'}</b></div><div class="puntos" aria-hidden="true">${Array.from({length:p.ses},(_,i)=>`<i${i<p.usos.length?' class="u"':''}></i>`).join('')}</div>${p.usos.length?`<p class="chico">Usadas: ${p.usos.map(u=>fcorta(u).replace(/ \d+$/,'')).join(', ')}</p>`:''}<div class="bot">${libre_(p)?`<button data-usap="${p.id}">Usar una sesión hoy</button>`:''}${p.usos.includes(HOY)?`<button data-devuelve="${p.id}">Deshacer la de hoy</button>`:''}</div></div>`).join('')}`;
+}
 function laser(c){
   const l=c.laser;
   if(!l)return '<div class="mas"><button id="milaser">Iniciar seguimiento de láser</button></div>';
   const u=l.ses[l.ses.length-1];
-  return `<h2 class="mas" id="laser">Seguimiento de láser</h2>${l.ses.length?`<div class="tab" tabindex="0" role="region" aria-label="Sesiones de láser"><table><thead><tr><th>Sesión</th><th>Fecha</th>${l.zonas.map(z=>`<th>${esc(z)}</th>`).join('')}<th>Aplicó</th><th>Observaciones</th></tr></thead><tbody>${l.ses.map((x,i)=>`<tr><td>${i+1}</td><td>${fcorta(x.fecha)}</td>${l.zonas.map((_,j)=>`<td>${x.pot[j]??'No se hizo'}</td>`).join('')}<td>${esc(x.quien)}</td><td class="o">${esc(x.obs||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="chico" style="margin-bottom:14px">Agrega las zonas y registra la primera sesión.</p>'}
+  return `<h2 class="mas" id="laser">Seguimiento de láser</h2>${l.ses.length?`<div class="tab" tabindex="0" role="region" aria-label="Sesiones de láser"><table><thead><tr><th>Sesión</th><th>Fecha</th>${l.zonas.map(z=>`<th>${esc(z)}</th>`).join('')}<th>Aplicó</th><th>Observaciones</th></tr></thead><tbody>${l.ses.map((x,i)=>`<tr><td>${i+1}</td><td>${fcorta(x.fecha)}</td>${l.zonas.map((_,j)=>`<td>${x.pot[j]??'No se hizo'}${x.pot[j]!=null?paqZona(c,l.zonas[j]).filter(p=>p.usos.includes(x.fecha)).map(p=>`<span class="chico" style="display:block">${p.usos.indexOf(x.fecha)+1} de ${p.ses}</span>`).join(''):''}</td>`).join('')}<td>${esc(x.quien)}</td><td class="o">${esc(x.obs||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="chico" style="margin-bottom:14px">Agrega las zonas y registra la primera sesión.</p>'}
 <form class="panel" id="fses"><h3 style="margin:0">Registrar sesión ${l.ses.length+1}</h3><div class="campos"><label for="sf">Fecha<input id="sf" type="date" value="2026-12-28"></label><label for="sq">Aplicó<select id="sq">${op(personal.map(x=>[x.id,x.n]),yo)}</select></label>
-${l.zonas.map((z,j)=>{const ult=[...l.ses].reverse().find(x=>x.pot[j]!=null);return `<label for="z${j}">Potencia en ${esc(z.toLowerCase())}<input id="z${j}" inputmode="decimal" autocomplete="off" aria-describedby="zu${j}"><span class="chico" id="zu${j}" style="font-weight:400">${ult?'Última vez: '+ult.pot[j]:'Primera vez en esta zona'}</span></label>`}).join('')}</div>
+${l.zonas.map((z,j)=>{const ult=[...l.ses].reverse().find(x=>x.pot[j]!=null);return `<label for="z${j}">Potencia en ${esc(z.toLowerCase())}<input id="z${j}" inputmode="decimal" autocomplete="off" aria-describedby="zu${j}"><span class="chico" id="zu${j}" style="font-weight:400">${ult?'Última vez: '+ult.pot[j]:'Primera vez en esta zona'}${paqZona(c,z).filter(p=>quedan(p)||p.usos.includes(HOY)).map(p=>`. Paquete: ${p.usos.includes(HOY)?'sesión '+p.usos.length+' de '+p.ses+', ya descontada':'será la '+(p.usos.length+1)+' de '+p.ses}`).slice(0,1).join('')}</span></label>`}).join('')}</div>
 <label for="so">Reacción de la piel u observaciones<textarea id="so" rows="2"></textarea></label>${l.zonas.length?'<div><button class="lleno">Guardar sesión</button></div>':''}</form>
 <form id="fzona" class="uno" style="margin-top:12px"><input id="nz" aria-label="Zona nueva" placeholder="Zona nueva, por ejemplo bikini" autocomplete="off"><button>Agregar zona</button></form>`;
 }
@@ -328,7 +383,7 @@ const entero=n=>Number.isInteger(n)&&n>=0;
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function listaCli(){return clientes.filter(c=>norm(c.n).includes(norm(busca.trim()))).map(c=>`<button class="cli" data-cli="${c.id}" aria-pressed="${c.id===cli}"><b>${esc(c.n)}</b><span class="chico">${!c.firma?'Falta consentimiento':c.laser?.ses.length?cuantas(c.laser.ses.length,'sesión de láser','sesiones de láser'):cuantas(c.visitas.length,'visita','visitas')}</span></button>`).join('')||'<p>No hay clientes con ese nombre.</p>'}
 const TIT={
-agenda:()=>{const pid=ver[0]==='p'?+ver.slice(1):0,xs=citas.filter(x=>(modo==='sem'||x.f===dia)&&(!pid||x.p===pid)),t=DIAS[dia];return [modo==='sem'?'28 de diciembre al 2 de enero':t[0].toUpperCase()+t.slice(1),(pid?(pid===yo&&!adm?'Tu agenda':'Agenda de '+de(personal,pid).n)+': ':'')+cuantas(xs.length,'cita','citas')+', '+xs.filter(x=>x.e==='Por confirmar').length+' por confirmar']},
+agenda:()=>{const pid=ver[0]==='p'?+ver.slice(1):0,xs=citas.filter(x=>(modo==='sem'||x.f===dia)&&(!pid||x.p===pid)),t=DIAS[dia];return [modo==='sem'?'28 de diciembre al 2 de enero':t[0].toUpperCase()+t.slice(1),(pid?(pid===yo?'Tu agenda':'Agenda de '+de(personal,pid).n)+': ':'')+cuantas(xs.length,'cita','citas')+', '+xs.filter(x=>x.e==='Por confirmar').length+' por confirmar']},
 fichas:()=>['Fichas',cuantas(clientes.length,'cliente','clientes')+', '+clientes.filter(c=>!c.firma).length+' sin consentimiento firmado'],
 ventas:()=>['Ventas','Lunes 28 de diciembre'],
 inventario:()=>{const n=[...enInv('venta'),...enInv('cabina')].filter(poco).length;return ['Inventario',n?cuantas(n,'artículo por acabarse','artículos por acabarse'):'Todo tiene existencias']},
@@ -336,25 +391,25 @@ finanzas:()=>['Finanzas',adm?'Diciembre de 2026':'Sección privada'],
 estadisticas:()=>['Estadísticas',adm?'Cómo va tu negocio':'Sección privada'],
 ajustes:()=>['Ajustes','Cambia tu app sin programar']};
 const CANDADO='<svg width="12" height="14" viewBox="0 0 12 14" role="img" aria-label="con contraseña"><path d="M3 6V4a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="6" width="10" height="7" rx="1.5" fill="currentColor"/></svg>';
-const perfiles=()=>op([...personal.map(p=>[p.id,p.n]),[0,'Administración']],adm?0:yo);
+const perfiles=()=>op(personal.map(p=>[p.id,p.n]),yo);
 const encabezado=()=>{const [t,r]=TIT[seccion()]();$('titulo').textContent=t;$('resumen').textContent=r};
 const pintar=()=>{
   const s=seccion();encabezado();
   $('nav').innerHTML=SEC.map(([h,t])=>`<a href="#${h}"${h===s?' aria-current="page"':''}>${t}${PRIV.includes(h)&&!adm?CANDADO:''}</a>`).join('');
   $('acc').hidden=s!=='agenda';
   $('yo').innerHTML=perfiles();
-  $('ver').innerHTML=op([['todas','Todas las agendas'],['cabinas','Por cabina'],...personal.map(p=>['p'+p.id,p.id===yo&&!adm?'Mi agenda ('+p.n+')':'Agenda de '+p.n])],ver);
+  $('ver').innerHTML=op([['todas','Todas las agendas'],['cabinas','Por cabina'],...personal.map(p=>['p'+p.id,p.id===yo?'Mi agenda ('+p.n+')':'Agenda de '+p.n])],ver);
   for(const b of $('modo').children)b.setAttribute('aria-pressed',b.dataset.v===modo);
   for(const i of ['ant','hoy','sig'])$(i).parentNode.hidden=modo==='sem';
   $('ant').disabled=dia===0;$('hoy').disabled=dia===0;$('sig').disabled=dia===DIAS.length-1;
   $('vista').innerHTML=V[(PRIV.includes(s)||pide)&&!adm?'puerta':s]();
 };
-addEventListener('hashchange',()=>{avisar();pide=false;if(seccion()!=='ventas'){cobro=null;otro=false}pintar();scrollTo(0,0)});
+addEventListener('hashchange',()=>{avisar();pide=false;if(seccion()!=='ventas'){cobro=null;tv='prod'}pintar();scrollTo(0,0)});
 const libre=()=>{const a=de(citas,sel);if(a&&((modo==='dia'&&a.f!==dia)||(ver[0]==='p'&&a.p!==+ver.slice(1))))sel=null;avisar();pintar()};
 $('ver').onchange=e=>{ver=e.target.value;libre()};
 $('modo').onclick=e=>{const v=e.target.dataset.v;if(v){modo=v;const a=de(citas,sel);if(v==='dia'&&a)dia=a.f;libre()}};
 $('ant').onclick=()=>{dia--;libre()};$('sig').onclick=()=>{dia++;libre()};$('hoy').onclick=()=>{dia=0;libre()};
-$('yo').onchange=e=>{if(e.target.value==='0'){e.target.value=yo;avisar();if(!PRIV.includes(seccion()))location.hash='finanzas';else $('clave').focus();return}adm=false;yo=+e.target.value;ver='p'+yo;libre();avisar('Entraste como '+de(personal,yo).n+'. Ves tu agenda y puedes abrir las demás en el menú de agendas.')};
+$('yo').onchange=e=>{adm=false;yo=+e.target.value;ver='p'+yo;libre();avisar('Entraste como '+de(personal,yo).n+'. Ves tu agenda y puedes abrir las demás en el menú de agendas.')};
 $('nueva').onclick=()=>{forma=true;avisar();pintar();$('fc').focus()};
 const vista=$('vista');
 vista.onclick=e=>{
@@ -373,8 +428,14 @@ vista.onclick=e=>{
   else if(d.mueve){const x=de(campos,d.mueve),en=campos.filter(y=>y.on),o=en[en.indexOf(x)+ +d.d],i=campos.indexOf(x),j=campos.indexOf(o);campos[i]=o;campos[j]=x;avisar();pintar();const f=$(b.id);(f.disabled?$('q-'+x.id):f).focus()}
   else if(d.qpreg){de(campos,d.qpreg).on=false;pintar();avisar('Pregunta quitada de la ficha. Puedes volver a ponerla cuando quieras.')}
   else if(d.vuelve){de(campos,d.vuelve).on=true;pintar();avisar('La pregunta volvió a la ficha.')}
-  else if(b.id==='otro'){otro=!otro;avisar();pintar();$(otro?'mn':'vp').focus()}
-  else if(b.id==='salir'){adm=false;avisar();ir('agenda')}
+  else if(d.tv){tv=d.tv;avisar();pintar();document.querySelector(`[data-tv="${tv}"]`).focus()}
+  else if(d.usa){const a=de(citas,+d.usa),p=conPaq(a),c=de(clientes,a.c);usar(c,p);conZona(c,de(servicios,a.s));pintar();avisar(dicePaq(p)+' No se cobra otra vez.'+(de(servicios,a.s).seg?' Falta anotar la potencia en su ficha.':''))}
+  else if(d.usap){const c=de(clientes,cli),p=de(c.paq,+d.usap);usar(c,p);pintar();avisar(dicePaq(p))}
+  else if(d.devuelve){const p=de(de(clientes,cli).paq,+d.devuelve),a=citas.find(a=>a.paq===p.id);p.usos.pop();if(a){a.pagada=false;delete a.paq}pintar();avisar('La sesión de hoy regresó al paquete.')}
+  else if(d.qbloq){bloqueos=bloqueos.filter(x=>x.id!==+d.qbloq);pintar();avisar('Bloqueo quitado. Esas horas quedaron libres.')}
+  else if(d.qplan){planes.splice(planes.indexOf(de(planes,+d.qplan)),1);pintar();avisar('Paquete quitado de la lista. Quien ya lo compró conserva sus sesiones.')}
+  else if(b.id==='mplan'){const id=Date.now();planes.push({id,n:'Paquete nuevo',s:servicios[0].id,ses:10,p:1000,c:0});abiertos.add('dp'+id);avisar();pintar();$('kn'+id).select()}
+  else if(b.id==='salir'){adm=false;ir('agenda');setTimeout(()=>avisar('Cerraste la parte privada. Para volver a verla se pide la contraseña.'),60)}
   else if(b.id==='guardaex'){
     const ns=Object.entries(llega).filter(([,v])=>v.trim()).map(([id,v])=>[de(productos,+id),num(v)]);
     if(!ns.length)return avisar('Escribe cuántas piezas llegaron en algún producto.');
@@ -394,12 +455,13 @@ vista.onclick=e=>{
   else if(d.qgasto){gastos.splice(gastos.indexOf(de(gastos,+d.qgasto)),1);pintar();avisar('Gasto quitado.')}
   else if(b.id==='nocobro'){cobro=null;pintar()}
   else if(d.cli){cli=+d.cli;avisar();pintar();if(cel.matches)$('ficha').scrollIntoView();$('nomficha').focus({preventScroll:true})}
-  else if(d.qserv){const id=+d.qserv;if(citas.some(a=>a.s===id))return avisar('Ese servicio tiene citas esta semana. Cancélalas o cámbialas antes de quitarlo.');if(servicios.length<2)return avisar('Debe quedar al menos un servicio.');servicios.splice(servicios.indexOf(de(servicios,id)),1);pintar();avisar('Servicio quitado.')}
-  else if(d.qpers){const id=+d.qpers;if(citas.some(a=>a.p===id))return avisar(de(personal,id).n+' tiene citas esta semana. Cancélalas o cámbialas antes de quitar a esa persona.');if(personal.length<2)return avisar('Debe quedar al menos una persona.');personal.splice(personal.indexOf(de(personal,id)),1);if(yo===id)yo=personal[0].id;if(ver==='p'+id)ver='todas';pintar();avisar('Persona quitada.')}
+  else if(d.qserv){const id=+d.qserv;if(citas.some(a=>a.s===id))return avisar('Ese servicio tiene citas esta semana. Cancélalas o cámbialas antes de quitarlo.');if(planes.some(p=>p.s===id)||clientes.some(c=>c.paq.some(p=>p.s===id&&quedan(p))))return avisar('Ese servicio tiene paquetes. Quita primero el paquete o espera a que se terminen sus sesiones.');if(servicios.length<2)return avisar('Debe quedar al menos un servicio.');servicios.splice(servicios.indexOf(de(servicios,id)),1);pintar();avisar('Servicio quitado.')}
+  else if(d.qpers){const id=+d.qpers;if(de(personal,id).due)return avisar('Ese perfil tiene la parte privada y no se puede quitar.');if(citas.some(a=>a.p===id))return avisar(de(personal,id).n+' tiene citas esta semana. Cancélalas o cámbialas antes de quitar a esa persona.');if(personal.length<2)return avisar('Debe quedar al menos una persona.');personal.splice(personal.indexOf(de(personal,id)),1);bloqueos=bloqueos.filter(b=>b.p!==id);if(yo===id)yo=personal[0].id;if(ver==='p'+id)ver='todas';pintar();avisar('Persona quitada.')}
   else if(b.id==='milaser'){de(clientes,cli).laser={zonas:[],ses:[]};pintar();$('nz').focus()}
-  else if(b.id==='mserv'){const id=Date.now();servicios.push({id,n:'Servicio nuevo',d:60,p:500,eq:0,seg:false});avisar();pintar();$('sn'+id).select()}
-  else if(b.id==='mpers'){const id=Date.now();personal.push({id,n:'Persona nueva'});avisar();pintar();$('pn'+id).select()}
+  else if(b.id==='mserv'){const id=Date.now();servicios.push({id,n:'Servicio nuevo',d:60,p:500,k:cabinas[0].id,eq:0,seg:false,web:true});abiertos.add('ds'+id);avisar();pintar();$('sn'+id).select()}
+  else if(b.id==='mpers'){const id=Date.now();personal.push({id,n:'Persona nueva',hor:semana([540,1140],null)});abiertos.add('pe'+id);avisar();pintar();$('pn'+id).select()}
 };
+vista.addEventListener('toggle',e=>{if(e.target.id)abiertos[e.target.open?'add':'delete'](e.target.id)},true);
 vista.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
   if(t.id==='busca'){busca=t.value;$('clis').innerHTML=listaCli()}
@@ -415,6 +477,8 @@ vista.addEventListener('change',e=>{
     if(k==='n'&&!v||!tx&&!(k==='c'?v>=0:entero(v))){t.value=x[k];avisar(k==='n'?'El nombre no puede quedar vacío.':'Escribe una cantidad con números.')}else{x[k]=v;pintar();avisar('Inventario actualizado.')}}
   else if(t.id==='cual'){cual=+t.value;pintar();$('cual').focus()}
   else if(t.id==='ok_')$('lox').textContent=t.value==='f'?'Precio en pesos':'Porcentaje';
+  else if(t.id==='fs')$('fk').value=de(servicios,+t.value).k;
+  else if(d.servk){de(servicios,+d.servk).k=+t.value;avisar('Las citas nuevas de este servicio propondrán '+de(cabinas,+t.value).n+'.')}
   else if(t.id==='gt')$('lgp').hidden=t.value==='f';
   else if(d.fijo){const g=de(fijos,+d.fijo),v=num(t.value);if(v>0){g.x=v;pintar();avisar('Gasto fijo actualizado.')}else{t.value=g.x;avisar('Escribe un monto mayor a cero.')}}
   else if(d.prod){const p=de(productos,+d.prod),v=d.k==='n'?t.value.trim():num(t.value);
@@ -423,15 +487,23 @@ vista.addEventListener('change',e=>{
   else if(d.preg){const x=de(campos,d.preg),v=t.value.trim();if(v){x.n=v;avisar('Pregunta actualizada en todas las fichas.')}else{t.value=x.n;avisar('La pregunta no puede quedar vacía. Si ya no la usas, quítala.')}}
   else if(d.tipo){const x=de(campos,d.tipo);x.t=t.value;pintar();avisar(x.t==='op'&&!x.ops.length?'Escribe las opciones de esa pregunta.':'Tipo de respuesta actualizado.');$((x.t==='op'?'o-':'t-')+x.id).focus()}
   else if(d.ops){const x=de(campos,d.ops);x.ops=[...new Set(t.value.split(',').map(o=>o.trim()).filter(Boolean))];avisar(x.ops.length?'Opciones actualizadas.':'Escribe al menos una opción.')}
-  else if(d.pers){const p=de(personal,+d.pers);if(t.value.trim()){p.n=t.value.trim();$('yo').innerHTML=perfiles()}else{t.value=p.n;avisar('El nombre no puede quedar vacío.')}}
+  else if(d.pers){const p=de(personal,+d.pers);if(t.value.trim()){p.n=t.value.trim();$('pu'+p.id).innerHTML=resPers(p);$('yo').innerHTML=perfiles()}else{t.value=p.n;avisar('El nombre no puede quedar vacío.')}}
   else if(d.serveq){const s=de(servicios,+d.serveq),antes=s.eq;s.eq=+t.value;if(citas.some(a=>choca(a,citas))){s.eq=antes;t.value=antes;avisar('Ese equipo ya se usa a la misma hora en otra cita. Cambia primero esa cita.')}else{pintar();$('se'+s.id).focus();avisar('Cambio aplicado.')}}
+  else if(d.web){const x=de(servicios,+d.web);x.web=t.checked;$('su'+x.id).innerHTML=resServ(x);avisar(x.web?'Ya se puede reservar en línea.':'Ya no aparece en la reserva en línea.')}
+  else if(d.plan){const p=de(planes,+d.plan),k=d.k,v=k==='n'?t.value.trim():k==='s'?+t.value:num(t.value);
+    if(k==='n'?!v:k==='ses'?!(entero(v)&&v>0&&v<=50):k==='s'?false:!(v>=0)){t.value=p[k];avisar(k==='n'?'El nombre no puede quedar vacío.':k==='ses'?'Escribe de 1 a 50 sesiones.':'Escribe el monto con números.')}else{p[k]=v;$('ku'+p.id).innerHTML=resPlan(p);avisar('Paquete actualizado. Cuenta para las ventas nuevas.')}}
+  else if(d.hor){const p=de(personal,+d.hor),i=+d.i,antes=p.hor[i],nuevo=d.k==='d'?(t.checked?[540,1140]:null):[...antes];if(d.k!=='d')nuevo[+d.k]=t.value?minuto(t.value):-1;
+    let mal=nuevo&&!(nuevo[0]>=540&&nuevo[1]<=1140&&nuevo[0]<nuevo[1])?'El horario debe estar entre 9:00 y 19:00, y la salida después de la entrada.':'';
+    if(!mal){const previas=afectadas();p.hor[i]=nuevo;const xs=afectadas().filter(a=>!previas.includes(a));if(xs.length){p.hor[i]=antes;mal='Hay citas en ese horario: '+dicecitas(xs)+'. Muévelas o cancélalas primero.'}}
+    pintar();$(t.id).focus();avisar(mal||'Horario actualizado.')}
+  else if(t.id==='bt')$('bm1').parentNode.hidden=$('bm2').parentNode.hidden=t.checked;
   else if(d.seg)de(servicios,+d.seg).seg=t.checked;
   else if(d.serv){
     const s=de(servicios,+d.serv),antes=s[d.k],v=d.k==='n'?t.value.trim():Number(t.value.replace(/[$,\s]/g,''));
-    const mal=d.k==='n'?!v&&'El nombre no puede quedar vacío.':d.k==='d'?!(Number.isInteger(v)&&v>=30&&v<=240)&&'La duración debe ser de 30 a 240 minutos.':!(v>=0&&t.value.trim())&&'Escribe el precio con números.';
-    if(!mal)s[d.k]=v;
+    const mal=d.k==='n'?!v&&'El nombre no puede quedar vacío.':d.k==='d'?!(Number.isInteger(v)&&v>=5&&v<=240)&&'La duración debe ser de 5 a 240 minutos.':!(v>=0&&t.value.trim())&&'Escribe el precio con números.';
+    if(!mal)s[d.k]=v;if(!mal&&d.k==='p')s.ej=false;
     const cruza=!mal&&d.k==='d'&&citas.some(a=>fin(a)>1140||choca(a,citas));
-    if(mal||cruza){s[d.k]=antes;t.value=antes;avisar(mal||'Con esa duración se encimarían citas.')}else avisar('Cambio aplicado.');
+    if(mal||cruza){s[d.k]=antes;t.value=antes;avisar(mal||'Con esa duración se encimarían citas.')}else{$('su'+s.id).innerHTML=resServ(s);avisar('Cambio aplicado.')}
   }
 });
 vista.addEventListener('submit',e=>{
@@ -440,16 +512,21 @@ vista.addEventListener('submit',e=>{
     const nom=$('fc').value.trim();if(!nom)return avisar('Escribe el nombre del cliente.');
     const n={id:Date.now(),s:+$('fs').value,p:+$('fp').value,k:+$('fk').value,m:+$('fm').value,f:+$('fd').value,e:'Por confirmar',hoy:$('fd').value==='0',pagada:false};
     if(fin(n)>1140)return avisar('Ese servicio terminaría después de las 19:00.');
+    const no=nopuede(n);if(no)return avisar(no+' Elige otro horario o a otra persona.');
     const x=choca(n,citas);
     if(x)return avisar(porque(n,x));
-    let c=clientes.find(c=>norm(c.n)===norm(nom));
-    if(!c){c={id:n.id,n:nom,tel:'',f:{},visitas:[],firma:false,laser:null};clientes.push(c)}
-    n.c=c.id;if(de(servicios,n.s).seg&&!c.laser)c.laser={zonas:[],ses:[]};citas.push(n);sel=n.id;dia=n.f;if(ver[0]==='p')ver='p'+n.p;forma=false;pintar();avisar('Cita agregada a la muestra.');
+    const c=clienteDe(nom);
+    n.c=c.id;conZona(c,de(servicios,n.s));citas.push(n);sel=n.id;dia=n.f;if(ver[0]==='p')ver='p'+n.p;forma=false;pintar();avisar('Cita agregada a la muestra.');
   }else if(e.target.id==='fnota'){
     const t=$('nota').value.trim();if(!t)return avisar('Escribe la nota antes de guardarla.');
     const a=citas.find(a=>a.c===cli);de(clientes,cli).visitas.unshift(['28 dic',a?de(servicios,a.s).n:'Nota',t]);pintar();avisar('Nota guardada en la ficha.');
   }else if(e.target.id==='fventa'){
     const a=cobro&&de(citas,cobro),f=document.querySelector('[name=mf]:checked')?.value;
+    if(!a&&tv==='paq'){
+      const p=de(planes,+$('vk_').value),nom=$('vcli').value.trim();if(!p)return avisar('Agrega primero un paquete en Ajustes.');if(!nom)return avisar('Escribe el nombre del cliente.');if(!f)return avisar('Marca la forma de pago.');
+      const c=clienteDe(nom);c.paq.push({id:Date.now(),n:p.n,s:p.s,ses:p.ses,fecha:HOY,usos:[]});conZona(c,de(servicios,p.s));
+      movs.unshift({t:'k',n:'Paquete '+p.n.toLowerCase()+', '+c.n,x:p.p,c:p.c,f});pintar();return avisar('Paquete vendido. Sus '+p.ses+' sesiones ya están en la ficha de '+c.n+'.');
+    }else if(!a&&tv==='prod'&&!$('vp'))return avisar('Agrega primero un producto.');
     if($('vp')){
       const p=de(productos,+$('vp').value),q=num($('vq').value);if(!(Number.isInteger(q)&&q>0))return avisar('Escribe cuántas piezas se vendieron.');if(q>p.q)return avisar((!p.q?'Ya no quedan piezas':p.q===1?'Solo queda 1 pieza':'Solo quedan '+p.q+' piezas')+' de '+p.n+'. Si llegó más, súmalo en Inventario.');if(!f)return avisar('Marca la forma de pago.');
       p.q-=q;movs.unshift({t:'p',id:p.id,q,n:p.n+', '+cuantas(q,'pieza','piezas'),x:q*p.v,c:q*p.c,f});
@@ -460,7 +537,7 @@ vista.addEventListener('submit',e=>{
     if(a){a.pagada=true;cobro=null}pintar();avisar(a?'Cobro registrado.':'Venta guardada.');
   }else if(e.target.id==='fclave'){
     if($('clave').value!==CLAVE){$('clave').value='';avisar('La contraseña no es correcta.');return $('clave').focus()}
-    adm=true;pide=false;ver='todas';avisar();pintar();
+    adm=true;pide=false;yo=personal.find(p=>p.due).id;ver='todas';avisar();pintar();
   }else if(e.target.id==='fpromo'){
     const n=$('on').value.trim(),servs=[...document.querySelectorAll('[name=os]:checked')].map(o=>+o.value),k=$('ok_').value,x=num($('ox').value),d1=$('ode').value,d2=$('oa').value;
     if(!n)return avisar('Escribe el nombre de la promoción.');if(!servs.length)return avisar('Elige al menos un servicio.');
@@ -474,6 +551,13 @@ vista.addEventListener('submit',e=>{
     if(!entero(q))return avisar('Escribe la cantidad con números.');if(min!==null&&!entero(min))return avisar('Escribe con cuántos quieres el aviso.');
     if(!(c>=0)||(cat==='venta'&&!$('vk').value.trim()))return avisar('Escribe lo que te cuesta.');if(cat==='venta'&&!(v>0))return avisar('Escribe a cuánto lo vendes.');
     INV[cat][1].push(cat==='venta'?{id:Date.now(),n,c,v,q,min,antes:{q:0,x:0,c:0}}:cat==='cabina'?{id:Date.now(),n,q,min,c}:{id:Date.now(),n,q,lugar:$('vl').value.trim(),est:'Bueno',c});pintar();avisar('Agregado al inventario.');
+  }else if(e.target.id==='fbloq'){
+    const b={id:Date.now(),p:+$('bp').value,d1:$('b1').value,d2:$('b2').value,n:$('bn').value.trim()};
+    if(!b.d1||!b.d2)return avisar('Elige desde qué día y hasta qué día.');if(b.d2<b.d1)return avisar('La fecha final es anterior a la de inicio.');
+    if(!$('bt').checked){if(!$('bm1').value||!$('bm2').value)return avisar('Escribe de qué hora a qué hora.');b.m1=minuto($('bm1').value);b.m2=minuto($('bm2').value);if(b.m2<=b.m1)return avisar('La hora final debe ser después de la inicial.')}
+    const previas=afectadas();bloqueos.push(b);const xs=afectadas().filter(a=>!previas.includes(a));
+    if(xs.length){bloqueos.pop();return avisar('Hay citas en ese horario: '+dicecitas(xs)+'. Muévelas o cancélalas primero.')}
+    pintar();avisar('Bloqueo guardado. En esas horas ya no se puede agendar.');
   }else if(e.target.id==='fgasto'){
     const n=$('gn').value.trim(),x=num($('gx').value),fijo=$('gt').value==='f';if(!n)return avisar('Escribe el concepto.');if(!(x>0))return avisar('Escribe un monto mayor a cero.');
     if(fijo)fijos.push({id:Date.now(),n,x});else gastos.unshift({id:Date.now(),n,x,f:$('gp').value,d:28});
@@ -490,7 +574,10 @@ vista.addEventListener('submit',e=>{
     if(l.ses.length&&fe<l.ses[l.ses.length-1].fecha)return avisar('La fecha es anterior a la última sesión. Revísala.');
     if(pot.every(x=>x===null))return avisar('Escribe la potencia de al menos una zona.');
     if(pot.some(x=>x!==null&&!(x>0)))return avisar('La potencia debe ser un número mayor a cero.');
-    l.ses.push(ses(fe,de(personal,+$('sq').value).n,pot,$('so').value.trim()));pintar();avisar('Sesión '+l.ses.length+' guardada en la ficha.');$('laser').scrollIntoView();
+    l.ses.push(ses(fe,de(personal,+$('sq').value).n,pot,$('so').value.trim()));
+    // Si la zona tiene paquete, la sesión de hoy se descuenta sola, salvo que esa cita ya se haya cobrado aparte.
+    const c=de(clientes,cli),des=fe===HOY?l.zonas.filter((z,j)=>pot[j]!==null).map(z=>paqZona(c,z).find(p=>quedan(p)>0||p.usos.includes(HOY))).filter(p=>p&&!citas.some(a=>a.c===c.id&&a.s===p.s&&a.f===0&&a.pagada&&!a.paq)&&usar(c,p)):[];
+    pintar();avisar('Sesión '+l.ses.length+' guardada en la ficha.'+des.map(p=>' '+p.n+': '+dicePaq(p).toLowerCase()).join(''));$('laser').scrollIntoView();
   }else if(e.target.id==='fequipo'){
     const n=$('nequipo').value.trim();if(!n)return avisar('Escribe el nombre del equipo.');equipos.push({id:Date.now(),n});pintar();avisar('Equipo agregado. Elígelo en los servicios que lo usan.');
   }else if(e.target.id==='fcampo'){
