@@ -132,7 +132,7 @@ const recordatorio=a=>{const d={nombre:de(clientes,a.c).n.split(' ')[0],fecha:FE
 const detalle=a=>`<div class="panel"><div><h2>${ncli(a)}</h2><p style="font-weight:500;margin-top:4px">${a.e}${a.pagada?', pagada':''}</p></div>
 <dl><dt>Servicio</dt><dd>${nserv(a)}, ${pesos(de(servicios,a.s).p)}</dd><dt>Horario</dt><dd>${hora(a.m)} a ${hora(fin(a))}</dd><dt>Atiende</dt><dd>${npers(a)}</dd><dt>Lugar</dt><dd>Cabina ${a.k}</dd></dl>
 <div class="bot">${a.e!=='Llegó'?'<button class="lleno" data-e="Llegó">Ya llegó</button>':a.pagada?'':`<button class="lleno" data-cobrar="${a.id}">Cobrar</button>`}${a.e==='Por confirmar'?'<button data-e="Confirmada">Confirmar</button>':''}<button data-ficha="${a.c}">Ver ficha</button>${a.pagada?'':'<button data-e="x">Cancelar cita</button>'}</div>
-<div><h3>Recordatorio por WhatsApp</h3><p class="msj">${recordatorio(a)}</p><p class="chico" style="margin-top:8px">${a.hoy?'No se envía: la cita se agregó el mismo día.':'Ejemplo: se enviaría el domingo 27 a las 10:00.'}</p></div></div>`;
+<div><h3>Recordatorio por WhatsApp</h3><p class="msj">${recordatorio(a)}</p>${a.hoy?'<p class="chico" style="margin-top:8px">No se envía: la cita se agregó el mismo día.</p>':`<button class="lleno" data-wa="${a.id}" style="width:100%;margin-top:10px">${a.wa?'Enviar otra vez':'Enviar por WhatsApp'}</button><p class="chico" role="status" id="wa" style="margin-top:8px">${a.wa?'Simulado: marcado como enviado. No salió ningún mensaje.':'Se manda un día antes de la cita. En esta muestra el botón no envía nada.'}</p>`}</div></div>`;
 const formulario=()=>`<form class="panel" id="fcita"><h2>Nueva cita</h2>
 <label for="fc">Cliente<input id="fc" list="lc" autocomplete="off"></label><datalist id="lc">${clientes.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
 <label for="fs">Servicio<select id="fs">${op(servicios.map(x=>[x.id,x.n+', '+x.d+' min']))}</select></label>
@@ -215,6 +215,7 @@ vista.onclick=e=>{
   else if(d.id){const id=+d.id;sel=cel.matches&&sel===id?null:id;forma=false;avisar();pintar();document.querySelector(`[data-id="${id}"]`)?.focus()}
   else if(d.e==='x'){citas=citas.filter(x=>x.id!==sel);sel=null;pintar();avisar('Cita cancelada. El horario quedó libre.')}
   else if(d.e){de(citas,sel).e=d.e;avisar();pintar()}
+  else if(d.wa){de(citas,+d.wa).wa=true;avisar();pintar();document.querySelector('[data-wa]').focus()}
   else if(d.ficha){cli=+d.ficha;busca='';ir('fichas')}
   else if(d.cobrar){cobro=+d.cobrar;avisar();if(seccion()==='finanzas'){pintar();$('mf').focus()}else ir('finanzas')}
   else if(b.id==='nocobro'){cobro=null;pintar()}
