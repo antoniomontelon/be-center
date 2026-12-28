@@ -109,7 +109,7 @@ details .serv2{border:0;margin:0}details+button{margin-top:14px}
 <img src="logo.png" alt="Be Center" width="83" height="76" style="width:auto">
 <nav aria-label="Secciones" id="nav"></nav>
 <label class="perfil" for="yo">Perfil<select id="yo"></select></label>
-<span class="chico">Muestra: clientes, citas y cifras inventadas. Al recargar vuelve al inicio. <a href="reservar/" style="color:var(--cafe)">Ver la página para clientes</a></span>
+<span class="chico">Muestra: clientes, citas, cifras y algunos precios inventados. Al recargar vuelve al inicio. <a href="reservar/" style="color:var(--cafe)">Ver la página para clientes</a></span>
 </header>
 <section class="banda">
 <svg aria-hidden="true" viewBox="0 0 921 342" preserveAspectRatio="xMidYMid slice"><path d="M-40 160C80 200 150 190 220 120C330 10 400 -50 510 -50C620 -50 660 40 660 150C660 260 760 340 960 310" fill="none" stroke="#D3D4CC" stroke-width="108"/></svg>
@@ -121,11 +121,11 @@ details .serv2{border:0;margin:0}details+button{margin-top:14px}
 {
 // Datos inventados. Los cambios viven en memoria y se pierden al recargar.
 const equipos=[{id:1,n:'Equipo de depilación'}];
-// Servicios y paquetes de Be Center en Reservo. "ej" marca duración y precio de ejemplo, porque no se conocen los reales.
-// id, nombre, minutos, precio, cabina que se propone, ejemplo
-const servicios=[[1,'Masaje relajante',60,650,2,1],[2,'Facial',60,600,1,1],
-[5,'Depilación axila',15,300,3],[6,'Depilación abdomen',15,400,3],[7,'Depilación barba',15,300,3],[8,'Depilación bigote',15,300,3],[9,'Depilación bikini pubis',15,300,3],[10,'Depilación bikini brasileño',15,450,3],[11,'Depilación brazos completos',30,500,3],[12,'Depilación cara completa',15,500,3],[13,'Depilación media línea abdominal',10,200,3],[14,'Depilación media pierna',30,550,3,1],[15,'Depilación piernas completas',45,800,3,1],[16,'Depilación espalda completa',30,750,3,1],[17,'Depilación glúteos',30,550,3,1],[18,'Depilación pecho',30,600,3,1],
-[19,'Anticelulitis',30,350,2],[20,'Celluma antiacné',30,250,1,1],[21,'Masaje posquirúrgico de papada',30,250,2,1],[22,'Masaje reductivo',60,690,2,1],[23,'Posquirúrgico 360',60,650,2,1]].map(([id,n,d,p,k,ej])=>{const l=id>4&&id<19;return {id,n,d,p,k,ej:!!ej,eq:l?1:0,seg:l,web:true}});
+// Servicios y paquetes de Be Center en Reservo. Duración y precio por sesión inventados: 1, 2, 14 a 18 y 20 a 23.
+// id, nombre, minutos, precio, cabina que se propone
+const servicios=[[1,'Masaje relajante',60,650,2],[2,'Facial',60,600,1],
+[5,'Depilación axila',15,300,3],[6,'Depilación abdomen',15,400,3],[7,'Depilación barba',15,300,3],[8,'Depilación bigote',15,300,3],[9,'Depilación bikini pubis',15,300,3],[10,'Depilación bikini brasileño',15,450,3],[11,'Depilación brazos completos',30,500,3],[12,'Depilación cara completa',15,500,3],[13,'Depilación media línea abdominal',10,200,3],[14,'Depilación media pierna',30,550,3],[15,'Depilación piernas completas',45,800,3],[16,'Depilación espalda completa',30,750,3],[17,'Depilación glúteos',30,550,3],[18,'Depilación pecho',30,600,3],
+[19,'Anticelulitis',30,350,2],[20,'Celluma antiacné',30,250,1],[21,'Masaje posquirúrgico de papada',30,250,2],[22,'Masaje reductivo',60,690,2],[23,'Posquirúrgico 360',60,650,2]].map(([id,n,d,p,k])=>{const l=id>4&&id<19;return {id,n,d,p,k,eq:l?1:0,seg:l,web:true}});
 const cabinas=[[1,'Cabina 1 Faciales'],[2,'Cabina 2 Corporales'],[3,'Cabina 3 Depilaciones']].map(([id,n])=>({id,n}));
 // Servicio y precio del paquete. Son de 10 sesiones, menos los reductivos, de 8. El costo es inventado.
 const planes=[[20,2500],[6,4200],[5,3200],[7,3200],[8,3200],[10,5500],[9,4200],[11,8000],[12,5500],[16,7500],[17,5500],[13,2000],[14,5500],[18,6000],[15,8000],[21,2500],[22,5500],[23,6500]].map(([id,p])=>({id,n:servicios.find(s=>s.id===id).n,s:id,ses:id===22?8:10,p,c:Math.round(p*.12/50)*50}));
@@ -322,7 +322,7 @@ estadisticas(){
 <div class="par"><section><h2>Ingresos por semana</h2>${barras(NOV.semanas,pesos,tope(NOV.semanas))}</section><section><h2>Servicios más vendidos</h2>${barras(NOV.serv,n=>n+' citas',tope(NOV.serv))}</section><section><h2>Utilidad por mes</h2>${barras(NOV.util,pesos,tope(NOV.util))}</section><section><h2>Utilidad por producto</h2>${barras(NOV.prod,pesos,tope(NOV.prod))}</section><section><h2>Tiempo ocupado por persona</h2>${barras(NOV.ocup,n=>n+'%',100)}</section></div>`;
 },
 ajustes(){
-  return `<p class="nota">Lo que cambies aquí se refleja en las demás secciones de esta muestra. Pruébalo: cambia un precio o una pregunta de la ficha. Donde dice de ejemplo, falta la duración o el precio real.</p>
+  return `<p class="nota">Lo que cambies aquí se refleja en las demás secciones de esta muestra. Pruébalo: cambia un precio o una pregunta de la ficha.</p>
 ${promociones()}<div class="par mas"><section><h2>Servicios</h2>${servicios.map(s=>`<details id="ds${s.id}"${abiertos.has('ds'+s.id)?' open':''}><summary id="su${s.id}">${resServ(s)}</summary><div class="serv"><label for="sn${s.id}">Nombre<input id="sn${s.id}" data-serv="${s.id}" data-k="n" autocomplete="off" value="${esc(s.n)}"></label><label for="sd${s.id}">Minutos<input id="sd${s.id}" data-serv="${s.id}" data-k="d" inputmode="numeric" value="${s.d}"></label><label for="sp${s.id}">Precio<input id="sp${s.id}" data-serv="${s.id}" data-k="p" inputmode="decimal" value="${s.p}"></label><button data-qserv="${s.id}" aria-label="Quitar ${esc(s.n)}">Quitar</button></div><div class="serv2"><label for="se${s.id}">Usa equipo<select id="se${s.id}" data-serveq="${s.id}">${op([[0,'Ninguno'],...equipos.map(x=>[x.id,x.n])],s.eq)}</select></label><label for="sk${s.id}">Cabina<select id="sk${s.id}" data-servk="${s.id}">${op(cabinas.map(x=>[x.id,x.n]),s.k)}</select></label><label class="chk" for="sg${s.id}"><input type="checkbox" id="sg${s.id}" data-seg="${s.id}"${s.seg?' checked':''}>Lleva potencia por zona</label><label class="chk" for="sw${s.id}"><input type="checkbox" id="sw${s.id}" data-web="${s.id}"${s.web?' checked':''}>Se reserva en línea</label></div></details>`).join('')}<button id="mserv">Agregar servicio</button></section>
 <section><h2>Paquetes</h2>${planes.map(p=>`<details id="dp${p.id}"${abiertos.has('dp'+p.id)?' open':''}><summary id="ku${p.id}">${resPlan(p)}</summary><div class="campos" style="grid-template-columns:1fr 1fr;gap:10px"><label for="kn${p.id}" style="grid-column:1/-1">Nombre<input id="kn${p.id}" data-plan="${p.id}" data-k="n" autocomplete="off" value="${esc(p.n)}"></label><label for="kv${p.id}" style="grid-column:1/-1">Servicio<select id="kv${p.id}" data-plan="${p.id}" data-k="s">${op(servicios.map(s=>[s.id,s.n]),p.s)}</select></label><label for="ks${p.id}">Sesiones<input id="ks${p.id}" data-plan="${p.id}" data-k="ses" inputmode="numeric" autocomplete="off" value="${p.ses}"></label><label for="kp${p.id}">Precio<input id="kp${p.id}" data-plan="${p.id}" data-k="p" inputmode="decimal" autocomplete="off" value="${p.p}"></label>${adm?`<label for="kc${p.id}">Te cuesta<input id="kc${p.id}" data-plan="${p.id}" data-k="c" inputmode="decimal" autocomplete="off" value="${p.c}"></label>`:''}</div><button data-qplan="${p.id}" style="margin:12px 0 16px" aria-label="Quitar ${esc(p.n)}">Quitar</button></details>`).join('')}<button id="mplan" style="margin-top:14px">Agregar paquete</button></section>
 <section>${preguntas()}</section>
@@ -352,7 +352,7 @@ const abiertos=new Set(),SEMANA=['domingo','lunes','martes','miércoles','jueves
 const resPers=p=>`<b>${esc(p.n)}</b><span>${p.due?'Con parte privada, ':''}${cuantas(p.hor.filter(Boolean).length,'día','días')} a la semana</span>`;
 const afectadas=()=>citas.filter(a=>a.e!=='Llegó'&&nopuede(a));
 const dicecitas=xs=>xs.map(a=>de(clientes,a.c).n+', '+DIAS[a.f].split(' ').slice(0,2).join(' ')+' a las '+hora(a.m)).join('; ');
-const resServ=s=>`<b>${esc(s.n)}</b><span>${s.d} min, ${pesos(s.p)}${s.ej?', de ejemplo':''}${s.web?'':', solo en el spa'}</span>`,resPlan=p=>`<b>${esc(p.n)}</b><span>${p.ses} sesiones, ${pesos(p.p)}</span>`;
+const resServ=s=>`<b>${esc(s.n)}</b><span>${s.d} min, ${pesos(s.p)}${s.web?'':', solo en el spa'}</span>`,resPlan=p=>`<b>${esc(p.n)}</b><span>${p.ses} sesiones, ${pesos(p.p)}</span>`;
 function promociones(){
   const xs=promos.map(p=>`<div class="lin"><span><b>${esc(p.n)}</b>${esc(p.servs.map(i=>de(servicios,i)).filter(Boolean).map(s=>s.n+', '+pesos(conPromo(s,p))).join('; '))}<span class="chico" style="display:block">${p.a<HOY?'Terminada':p.de>HOY?'Programada':'Activa'}, del ${fcorta(p.de)} al ${fcorta(p.a)}</span></span>${adm?`<button data-qpromo="${p.id}" aria-label="Quitar ${esc(p.n)}">Quitar</button>`:''}</div>`).join('')||'<p class="chico">No hay promociones.</p>';
   return `<section id="promos"><h2>Promociones</h2><div class="par"><div><p style="margin-bottom:8px">Al cobrar, el precio de promoción sale solo en las fechas que elijas.</p>${xs}</div>${adm?`<form class="panel" id="fpromo"><h3 style="margin:0">Promoción nueva</h3><label for="on">Nombre<input id="on" autocomplete="off" placeholder="Por ejemplo, masajes de enero"></label><fieldset class="formas"><legend>Servicios</legend><div class="elige">${servicios.map(s=>`<label for="os${s.id}"><input type="checkbox" name="os" id="os${s.id}" value="${s.id}">${esc(s.n)}</label>`).join('')}</div></fieldset>
@@ -501,7 +501,7 @@ vista.addEventListener('change',e=>{
   else if(d.serv){
     const s=de(servicios,+d.serv),antes=s[d.k],v=d.k==='n'?t.value.trim():Number(t.value.replace(/[$,\s]/g,''));
     const mal=d.k==='n'?!v&&'El nombre no puede quedar vacío.':d.k==='d'?!(Number.isInteger(v)&&v>=5&&v<=240)&&'La duración debe ser de 5 a 240 minutos.':!(v>=0&&t.value.trim())&&'Escribe el precio con números.';
-    if(!mal)s[d.k]=v;if(!mal&&d.k==='p')s.ej=false;
+    if(!mal)s[d.k]=v;
     const cruza=!mal&&d.k==='d'&&citas.some(a=>fin(a)>1140||choca(a,citas));
     if(mal||cruza){s[d.k]=antes;t.value=antes;avisar(mal||'Con esa duración se encimarían citas.')}else{$('su'+s.id).innerHTML=resServ(s);avisar('Cambio aplicado.')}
   }

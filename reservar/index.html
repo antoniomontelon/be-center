@@ -85,17 +85,17 @@ nav{width:100%;justify-content:space-between}header{justify-content:center}}
 <script>
 {
 // Datos de ejemplo. Todo vive en memoria: al recargar se pierde.
-// Servicios de Be Center. "ej" marca duración y precio de ejemplo. pq: precio del paquete; ses: sesiones, 10 si no se dice.
+// Servicios de Be Center. Algunos precios y duraciones son inventados. pq: precio del paquete; ses: sesiones, 10 si no se dice.
 const TIPOS=[['f','Faciales'],['c','Corporales'],['d','Depilación láser']];
 const TRAT=[
-{id:2,g:'f',n:'Facial',d:60,p:600,ej:1,t:'Limpieza y cuidado del rostro según tu tipo de piel.'},
-{id:20,g:'f',n:'Celluma antiacné',d:30,p:250,ej:1,pq:2500,t:'Terapia de luz para piel con tendencia al acné.'},
-{id:1,g:'c',n:'Masaje relajante',d:60,p:650,ej:1,t:'Masaje de cuerpo completo con presión suave o media, para soltar la tensión y descansar.'},
+{id:2,g:'f',n:'Facial',d:60,p:600,t:'Limpieza y cuidado del rostro según tu tipo de piel.'},
+{id:20,g:'f',n:'Celluma antiacné',d:30,p:250,pq:2500,t:'Terapia de luz para piel con tendencia al acné.'},
+{id:1,g:'c',n:'Masaje relajante',d:60,p:650,t:'Masaje de cuerpo completo con presión suave o media, para soltar la tensión y descansar.'},
 {id:19,g:'c',n:'Anticelulitis',d:30,p:350,t:'Sesión corporal enfocada en la apariencia de la celulitis.'},
-{id:22,g:'c',n:'Masaje reductivo',d:60,p:690,ej:1,pq:5500,ses:8,t:'Masaje corporal con presión firme.'},
-{id:21,g:'c',n:'Masaje posquirúrgico de papada',d:30,p:250,ej:1,pq:2500,t:'Consulta antes con el médico que te operó.'},
-{id:23,g:'c',n:'Posquirúrgico 360',d:60,p:650,ej:1,pq:6500,t:'Consulta antes con el médico que te operó.'},
-...[[5,'axila',15,300,3200],[6,'abdomen',15,400,4200],[7,'barba',15,300,3200],[8,'bigote',15,300,3200],[9,'bikini pubis',15,300,4200],[10,'bikini brasileño',15,450,5500],[11,'brazos completos',30,500,8000],[12,'cara completa',15,500,5500],[13,'media línea abdominal',10,200,2000],[14,'media pierna',30,550,5500,1],[15,'piernas completas',45,800,8000,1],[16,'espalda completa',30,750,7500,1],[17,'glúteos',30,550,5500,1],[18,'pecho',30,600,6000,1]].map(([id,z,d,p,pq,ej])=>({id,g:'d',n:'Depilación '+z,d,p,pq,ej,t:''}))];
+{id:22,g:'c',n:'Masaje reductivo',d:60,p:690,pq:5500,ses:8,t:'Masaje corporal con presión firme.'},
+{id:21,g:'c',n:'Masaje posquirúrgico de papada',d:30,p:250,pq:2500,t:'Consulta antes con el médico que te operó.'},
+{id:23,g:'c',n:'Posquirúrgico 360',d:60,p:650,pq:6500,t:'Consulta antes con el médico que te operó.'},
+...[[5,'axila',15,300,3200],[6,'abdomen',15,400,4200],[7,'barba',15,300,3200],[8,'bigote',15,300,3200],[9,'bikini pubis',15,300,4200],[10,'bikini brasileño',15,450,5500],[11,'brazos completos',30,500,8000],[12,'cara completa',15,500,5500],[13,'media línea abdominal',10,200,2000],[14,'media pierna',30,550,5500],[15,'piernas completas',45,800,8000],[16,'espalda completa',30,750,7500],[17,'glúteos',30,550,5500],[18,'pecho',30,600,6000]].map(([id,z,d,p,pq])=>({id,g:'d',n:'Depilación '+z,d,p,pq,t:''}))];
 // Horarios de ejemplo, de domingo a sábado, en minutos; null: no trabaja. Bloqueos: persona (o todas), día y, si no es todo el día, horas.
 const SEMANA=[null,...Array(5).fill([540,1140]),[540,900]],HOR={Carol:SEMANA,Irma:SEMANA,Yadira:SEMANA};
 const BLOQ=[['',20270101],['Yadira',20261228,900,960]];
@@ -154,7 +154,7 @@ const ficha=c=>`<dl><dt>Tratamiento</dt><dd>${trat(c.t).n}</dd>${c.f?`<dt>Día</
 const V={
 inicio:()=>`<section class="hero"><svg aria-hidden="true" viewBox="0 0 921 342" preserveAspectRatio="xMidYMid slice"><path d="M-40 160C80 200 150 190 220 120C330 10 400 -50 510 -50C620 -50 660 40 660 150C660 260 760 340 960 310" fill="none" stroke="#D3D4CC" stroke-width="108"/></svg>
 <div><h1>Un rato para ti</h1><p>Faciales, masajes y depilación láser. Elige tu tratamiento y aparta tu horario en línea.</p><button class="lleno" data-nueva>Reservar cita</button></div><img src="spa.jpg" alt="Vela encendida y aceite para masaje sobre una charola en la cabina de Be Center"></section>
-<section class="sec" id="trat"><h2>Tratamientos y costos</h2><div class="quien" role="group" aria-label="Tipo de tratamiento">${TIPOS.map(([k,t])=>`<button data-grupo="${k}" aria-pressed="${k===grupo}">${t}</button>`).join('')}</div><div class="trat">${TRAT.filter(t=>t.g===grupo).map(t=>`<div class="t"><h3>${t.n}</h3><span class="pr">${verCosto(t.id,new Date())}</span><p>${t.t}${enPromo(t.id,new Date())?`<br><b style="font-weight:500;color:var(--ink)">${PROMO.n}, para citas hasta el ${PROMO.fin}</b>`:''}</p><button data-trat="${t.id}" aria-label="Reservar ${t.n}">Reservar</button><span class="chico">${t.d} minutos${t.ej?', precio de ejemplo':''}${t.pq?`<br>Paquete de ${t.ses||10} sesiones: ${pesos(t.pq)}, se compra en el spa`:''}</span></div>`).join('')}</div></section>
+<section class="sec" id="trat"><h2>Tratamientos y costos</h2><div class="quien" role="group" aria-label="Tipo de tratamiento">${TIPOS.map(([k,t])=>`<button data-grupo="${k}" aria-pressed="${k===grupo}">${t}</button>`).join('')}</div><div class="trat">${TRAT.filter(t=>t.g===grupo).map(t=>`<div class="t"><h3>${t.n}</h3><span class="pr">${verCosto(t.id,new Date())}</span><p>${t.t}${enPromo(t.id,new Date())?`<br><b style="font-weight:500;color:var(--ink)">${PROMO.n}, para citas hasta el ${PROMO.fin}</b>`:''}</p><button data-trat="${t.id}" aria-label="Reservar ${t.n}">Reservar</button><span class="chico">${t.d} minutos${t.pq?`<br>Paquete de ${t.ses||10} sesiones: ${pesos(t.pq)}, se compra en el spa`:''}</span></div>`).join('')}</div></section>
 <section class="sec zona"><h2>Reserva con tranquilidad</h2><div class="tres"><div><h3>El precio es claro</h3><p>Ves el costo y la duración antes de apartar. Pagas en el spa.</p></div><div><h3>Eliges quién te atiende</h3><p>Escoge a tu cosmetóloga o deja que te asignemos a quien esté libre.</p></div><div><h3>Puedes cambiar tu cita</h3><p>Muévela o cancélala desde tu perfil hasta 24 horas antes.</p></div><div><h3>Tus datos se cuidan</h3><p>Lo que nos cuentes de tu salud lo ve solo quien te atiende.</p></div></div></section>
 <section class="sec"><h2>Antes de tu cita</h2>
 <details><summary>¿A qué hora llego?</summary><p>Llega 10 minutos antes. Si se te hace tarde, avísanos para ver si alcanzamos a darte la sesión completa.</p></details>
