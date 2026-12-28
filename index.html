@@ -134,12 +134,12 @@ td.n,th.n{text-align:right;padding-right:0;padding-left:14px}.et2{display:inline
 {
 // Datos inventados. Los cambios viven en memoria y se pierden al recargar.
 const equipos=[{id:1,n:'Equipo de depilación'}];
-// Servicios y paquetes de Be Center en Reservo. Duración y precio por sesión inventados: 1, 2, 14 a 18 y 20 a 33. cu: qué textos de indicaciones y cuidados le tocan.
+// Servicios y paquetes de Be Center en Reservo. Duración y precio por sesión inventados: 1, 2, 14 a 18 y 20 a 34. cu: qué textos de indicaciones y cuidados le tocan.
 // id, nombre, minutos, precio, cabina que se propone
 const servicios=[[1,'Masaje relajante',60,650,2],[2,'Facial',60,600,1],
 [5,'Depilación axila',15,300,3],[6,'Depilación abdomen',15,400,3],[7,'Depilación barba',15,300,3],[8,'Depilación bigote',15,300,3],[9,'Depilación bikini pubis',15,300,3],[10,'Depilación bikini brasileño',15,450,3],[11,'Depilación brazos completos',30,500,3],[12,'Depilación cara completa',15,500,3],[13,'Depilación media línea abdominal',10,200,3],[14,'Depilación media pierna',30,550,3],[15,'Depilación piernas completas',45,800,3],[16,'Depilación espalda completa',30,750,3],[17,'Depilación glúteos',30,550,3],[18,'Depilación pecho',30,600,3],
-[19,'Anticelulitis',30,350,2],[20,'Celluma antiacné',30,250,1],[21,'Masaje posquirúrgico de papada',30,250,2],[22,'Masaje reductivo',60,690,2],[23,'Posquirúrgico 360',60,650,2],
-[24,'Limpieza facial profunda',60,700,1],[25,'H2O hydra',60,850,1],[26,'Hidratación profunda',60,750,1],[27,'Hollywood peel',45,1200,1],[28,'Lifting antiage',60,950,1],
+[19,'Anticelulitis',30,350,2],[20,'Celluma antiacné',30,250,1,'n'],[21,'Masaje posquirúrgico de papada',30,250,2],[22,'Masaje reductivo',60,690,2],[23,'Posquirúrgico 360',60,650,2],
+[24,'Limpieza facial profunda',60,700,1],[25,'H2O hydra',60,850,1],[26,'Hidratación profunda',60,750,1],[34,'Antiacné',60,800,1],[27,'Hollywood peel',45,1200,1],[28,'Lifting antiage',60,950,1],
 [29,'Microneedling',60,1300,1,'m'],[30,'Factores de crecimiento',60,1500,1,'m'],[31,'PDRN + exosomas',60,1900,1,'m'],[32,'Eliminación de tatuaje',30,900,2,'t'],[33,'Eliminación de estrías',45,1000,2,'t']].map(([id,n,d,p,k,cu])=>{const l=id>4&&id<19;return {id,n,d,p,k,eq:l?1:0,seg:l,web:true,cu:cu||(l?'d':k===1?'f':'c')}});
 const cabinas=[[1,'Cabina 1 Faciales'],[2,'Cabina 2 Corporales'],[3,'Cabina 3 Depilaciones']].map(([id,n])=>({id,n}));
 // Servicio y precio del paquete. Son de 10 sesiones, menos los reductivos, de 8. El costo es inventado.
@@ -283,7 +283,7 @@ const importe=l=>enPaq(l)?0:l.k==='p'?l.q*l.x:l.x;
 const comision=l=>Math.round(importe(l)*l.pct/100);
 const abreCita=a=>{cta=nuevaCta();cta.cli=de(clientes,a.c).n;for(const x of citas.filter(x=>x.c===a.c&&x.f===0&&x.e==='Llegó'&&!x.pagada))agregaServ(x.s,{quien:x.p,cita:x.id});tv='serv'};
 // Mensajes. El recordatorio sin nombre es el que ya usa Carol; los textos de cuidados y los previos de depilación son suyos, tal como los mandó.
-const CLASES=[['f','Faciales'],['m','Microneedling, factores y PDRN'],['t','Tatuaje y estrías'],['d','Depilación láser'],['c','Corporales y masajes']],claseDe=s=>s.cu;
+const CLASES=[['f','Faciales'],['m','Microneedling, factores y PDRN'],['t','Tatuaje y estrías'],['d','Depilación láser'],['c','Corporales y masajes'],['n','Ninguno']],claseDe=s=>s.cu;
 // Un grupo sin texto no manda ese mensaje, o manda el recordatorio sin indicaciones.
 const conCuidados=a=>!!textos['d'+claseDe(de(servicios,a.s))].trim();
 const textos={
@@ -291,6 +291,7 @@ conf:'Hola buen día ☀️\nPara recordarle su cita del {día} a las {hora} en 
 nueva:'Hola, {nombre} ☀️\nTe recordamos tu cita del {día} a las {hora} en beCenter spa para tu {servicio} ✨\n{indicaciones}\nFavor de confirmar asistencia 🙏🏻\nSerá un gusto atenderte 🤗',
 desp:'Hola, {nombre}. Gracias por venir a beCenter spa 🤗\nCuidados después de tu {servicio}:\n{cuidados}',
 af:'',
+an:'',dn:'',
 am:'',
 at:'',
 ad:`Rasura la zona a tratar con rastrillo limpio.
@@ -323,7 +324,7 @@ Evitar la exposición solar directa.
 Cuidados generales:
 Utilizar limpiador suave.
 Aplicar crema hidratante reparadora.
-Utilizar protector solar FPS 50+ 24 horas posteriores.
+Utilizar protector solar FPS 50+ a partir de las 24 horas posteriores.
 No incorporar productos nuevos a la rutina sin autorización de tu especialista.`,
 dt:`Durante las primeras 24-48 horas:
 Mantén la zona limpia y evita tocarla innecesariamente.
@@ -402,7 +403,7 @@ const mensajeCita=a=>a.e==='Llegó'?!conCuidados(a)?'<p class="chico">Este servi
 const detalle=a=>`<div class="panel"><div><h2>${ncli(a)}</h2><p style="font-weight:500;margin-top:4px">${a.e}${a.paq?', con sesión de paquete':a.pagada?', pagada':''}</p></div>
 <dl><dt>Servicio</dt><dd>${nserv(a)}, ${sesDe(a)?`sesión ${sesDe(a).n} de ${sesDe(a).p.ses}, ya pagada en su paquete`:a.paq?'incluido en su paquete':tprecio(a)}</dd><dt>Día</dt><dd>${DIAS[a.f]}</dd><dt>Horario</dt><dd>${hora(a.m)} a ${hora(fin(a))}</dd><dt>Atiende</dt><dd>${npers(a)}</dd><dt>Lugar</dt><dd>${de(cabinas,a.k).n}</dd>${eqde(a)?`<dt>Equipo</dt><dd>${esc(de(equipos,eqde(a)).n)}</dd>`:''}${de(clientes,a.c).saldo?`<dt>Saldo a favor</dt><dd>${pesos(de(clientes,a.c).saldo)}</dd>`:''}</dl>
 <label for="nc${a.id}">Notas de la cita<textarea id="nc${a.id}" data-ncita="${a.id}" rows="2">${esc(a.nota)}</textarea></label>
-<div class="bot">${a.e!=='Llegó'?a.f?'':'<button class="lleno" data-e="Llegó">Ya llegó</button>':a.pagada?'':conPaq(a)?`<button class="lleno" data-usa="${a.id}">Usar sesión del paquete</button><button data-cobrar="${a.id}">Abrir cuenta</button>`:`<button class="lleno" data-cobrar="${a.id}">Cobrar</button>`}${a.e==='Por confirmar'?'<button data-e="Confirmada">Confirmar</button>':''}<button data-ficha="${a.c}" data-t="${{f:'facial',m:'facial',t:'laser',d:'laser',c:'corporal'}[claseDe(de(servicios,a.s))]}">Ver ficha</button><button data-abono="${a.c}">Registrar anticipo</button>${a.pagada?'':'<button data-e="x">Cancelar cita</button>'}</div>
+<div class="bot">${a.e!=='Llegó'?a.f?'':'<button class="lleno" data-e="Llegó">Ya llegó</button>':a.pagada?'':conPaq(a)?`<button class="lleno" data-usa="${a.id}">Usar sesión del paquete</button><button data-cobrar="${a.id}">Abrir cuenta</button>`:`<button class="lleno" data-cobrar="${a.id}">Cobrar</button>`}${a.e==='Por confirmar'?'<button data-e="Confirmada">Confirmar</button>':''}<button data-ficha="${a.c}" data-t="${{f:'facial',n:'facial',m:'facial',t:'laser',d:'laser',c:'corporal'}[claseDe(de(servicios,a.s))]}">Ver ficha</button><button data-abono="${a.c}">Registrar anticipo</button>${a.pagada?'':'<button data-e="x">Cancelar cita</button>'}</div>
 ${mensajeCita(a)}</div>`;
 const formulario=()=>`<form class="panel" id="fcita"><h2>Nueva cita</h2>
 <label for="fc">Cliente<input id="fc" list="lc" autocomplete="off" value="${esc(forma.c||'')}"></label><datalist id="lc">${clientes.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
@@ -468,10 +469,10 @@ mensajes(){
   const lista=(xs,f,k)=>xs.map(a=>`<details id="${k}${a.id}"${abiertos.has(k+a.id)?' open':''}><summary><b>${ncli(a)}</b><span>${hora12(a.m)}, ${a[k]?'enviado':'por enviar'}</span></summary><p class="nota" style="white-space:pre-line;margin-bottom:10px">${f(a)}</p><button data-${k}="${a.id}" style="margin-bottom:14px">${a[k]?'Enviar otra vez':'Enviar por WhatsApp'}</button></details>`).join('');
   const man=citas.filter(a=>a.f===1).sort((a,b)=>a.m-b.m),hoy=citas.filter(a=>a.f===0&&a.e==='Llegó'&&conCuidados(a)).sort((a,b)=>a.m-b.m);
   const area=(k,t,n)=>`<label for="tx${k}" style="margin-bottom:16px">${t}<textarea id="tx${k}" data-tx="${k}" rows="${n}">${esc(textos[k])}</textarea></label>`;
-  const grupo=(q)=>CLASES.map(([k,t])=>{const xs=servicios.filter(x=>x.cu===k).map(x=>x.n),l=xs.length>6?xs.length+' servicios':xs.join(', '),e=textos[q+k].trim()?'':q==='a'?'Sin indicaciones. ':'No se manda mensaje. ';return area(q+k,`<span>${t}<span class="chico" style="display:block;font-weight:400"><b style="font-weight:600">${e}</b>${esc(l||'Ningún servicio')}</span></span>`,Math.min(22,textos[q+k].split('\n').length+3))}).join('');
+  const grupo=(q)=>CLASES.filter(([k])=>k!=='n').map(([k,t])=>{const xs=servicios.filter(x=>x.cu===k).map(x=>x.n),l=xs.length>6?xs.length+' servicios':xs.join(', '),e=textos[q+k].trim()?'':q==='a'?'Sin indicaciones. ':'No se manda mensaje. ';return area(q+k,`<span>${t}<span class="chico" style="display:block;font-weight:400"><b style="font-weight:600">${e}</b>${esc(l||'Ningún servicio')}</span></span>`,Math.min(22,textos[q+k].split('\n').length+3))}).join('');
   const todos=(xs,k)=>xs.length?`<div style="margin-top:16px"><button class="lleno" data-todos="${k}">Enviar los que faltan</button></div>`:'<p>No hay citas.</p>';
   return `<div class="ver pest" role="group" aria-label="Tipo de mensaje">${[['rec','Recordatorios'],['cui','Cuidados'],['camp','Campañas'],['txt','Textos']].map(([k,t])=>`<button data-mt="${k}" aria-pressed="${k===mt}">${t}</button>`).join('')}</div>${sim}`+(mt==='rec'?`<section style="max-width:760px"><h2>Citas de mañana</h2><p style="margin-bottom:10px">A la gente de confianza le llega sin nombre. A la gente nueva, con su nombre y las indicaciones de su servicio.</p>${lista(man,recordatorio,'wa')}${todos(man,'wa')}</section>`
-  :mt==='cui'?`<section style="max-width:760px"><h2>Atendidos hoy</h2><p style="margin-bottom:10px">Los cuidados cambian según el servicio. Los masajes y corporales no llevan mensaje.</p>${lista(hoy,cuidados,'cu')}${todos(hoy,'cu')}</section>`
+  :mt==='cui'?`<section style="max-width:760px"><h2>Atendidos hoy</h2><p style="margin-bottom:10px">Los cuidados cambian según el servicio. Los servicios sin texto no mandan mensaje.</p>${lista(hoy,cuidados,'cu')}${todos(hoy,'cu')}</section>`
   :mt==='txt'?`<p style="margin-bottom:18px;max-width:70ch">Las palabras entre llaves se llenan solas. Cada servicio toma su texto según su grupo, que se elige en Ajustes, en el servicio. Si un cuadro está vacío, esa parte no se manda.</p><div class="par"><section><h2>Mensajes</h2>${area('conf','Recordatorio, gente de confianza',6)}${area('nueva','Recordatorio, gente nueva',7)}${area('desp','Después de la cita',4)}</section><section><h2>Indicaciones antes de venir</h2>${grupo('a')}</section><section><h2>Cuidados después</h2>${grupo('d')}</section></div>`:campanias());
 },
 inventario(){
