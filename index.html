@@ -206,7 +206,7 @@ function de1(id){return citas.find(a=>a.id===id)}
 // Nombres y precios de venta reales; costos y existencias inventados.
 const productos=[[1,'Agua micelar 110 ml Creacosmetica',50,120,6,8,3],[2,'Ampolletas antiacné SNS',340,849,2,2,2],[3,'Ampolletas antiedad SNS',340,849,1,5,2],[4,'Ampolletas despigmentantes SNS',340,849,1,4,2],[5,'Ampolletas PDRN SNS',340,849,0,0,2],[6,'Bálsamo labial cocoa 7.5 g SNS',50,129,5,9,3],[7,'Bloqueador solar en polvo tono claro SNS',250,629,2,3,2],[8,'Contorno de ojos Lifting Glacé Creacosmetica',130,330,4,6,2],[9,'Crema efecto bótox coenzima Q10 SNS',240,599,1,4,2],[10,'Crema facial Hydrabalance hidratante Creacosmetica',120,300,3,7,2]].map(([id,n,c,v,q,ex,min])=>({id,n,c,v,q:ex,min,antes:{q,x:q*v,c:q*c}}));
 // Cada renglón de una cuenta es un movimiento. b: cuenta; cl: cliente; quien y com: comisión; pag: lo que entró hoy, sin saldo a favor.
-const movs=[{t:'s',b:1,cl:2,s:2,n:'Facial',x:500,quien:2,com:100,f:'Tarjeta de crédito'},{t:'p',b:1,cl:2,id:8,q:1,n:'Contorno de ojos Lifting Glacé Creacosmetica',x:330,c:130,quien:2,com:33,f:'Tarjeta de crédito'}];
+const movs=[{t:'s',b:1,cl:2,s:2,n:'Facial',x:600,quien:2,com:120,f:'Tarjeta de crédito'},{t:'p',b:1,cl:2,id:8,q:1,n:'Contorno de ojos Lifting Glacé Creacosmetica',x:330,c:130,quien:2,com:33,f:'Tarjeta de crédito'}];
 const fijos=[['Renta',18000],['Sueldos',28000],['Luz',2400],['Internet',650]].map(([n,x],id)=>({id,n,x}));
 const gastos=[['Toallas desechables',240,'Efectivo',28],['Aceite para masaje',320,'Transferencia',28],['Mantenimiento de equipo',2800,'Transferencia',15],['Publicidad',1500,'Tarjeta de crédito',3]].map(([n,x,f,d],id)=>({id,n,x,f,d}));
 const SERVDIC=91410-productos.reduce((a,p)=>a+p.antes.x,0);
@@ -236,7 +236,7 @@ const CATDIC={Depilaciones:[34000,61],Faciales:[27572,47],Corporales:[21000,32]}
 const catDe=s=>de(cabinas,s.k).n.replace(/^Cabina \d+ /,'');
 let per='sem',cual=4;
 const FECHAS=['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02'];
-let promos=[{id:1,n:'Faciales a $500',servs:[2],k:'f',x:500,de:'2026-12-01',a:'2026-12-31'}];
+let promos=[];
 // La promoción se aplica según el día de la cita. Si hay varias, gana el precio más bajo.
 const conPromo=(s,p)=>p.k==='f'?p.x:Math.round(s.p*(100-p.x)/100);
 const precio=a=>{const s=de(servicios,a.s),v=promos.filter(p=>p.servs.includes(s.id)&&p.de<=FECHAS[a.f]&&FECHAS[a.f]<=p.a&&conPromo(s,p)<s.p).sort((p,q)=>conPromo(s,p)-conPromo(s,q))[0];return {x:v?conPromo(s,v):s.p,antes:s.p,promo:v}};
