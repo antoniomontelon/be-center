@@ -121,9 +121,9 @@ details .serv2{border:0;margin:0}details+button{margin-top:14px}
 {
 // Datos inventados. Los cambios viven en memoria y se pierden al recargar.
 const equipos=[{id:1,n:'Equipo de depilación'}];
-// Servicios y paquetes de Be Center en Reservo. "ej" marca duración y precio de ejemplo, mientras llega la lista completa.
+// Servicios y paquetes de Be Center en Reservo. "ej" marca duración y precio de ejemplo, porque no se conocen los reales.
 // id, nombre, minutos, precio, cabina que se propone, ejemplo
-const servicios=[[1,'Masaje relajante',60,650,2,1],[2,'Limpieza facial',90,750,1,1],[3,'Facial hidratante',60,600,1,1],[4,'Exfoliación corporal',45,500,2,1],
+const servicios=[[1,'Masaje relajante',60,650,2,1],[2,'Facial',60,600,1,1],
 [5,'Depilación axila',15,300,3],[6,'Depilación abdomen',15,400,3],[7,'Depilación barba',15,300,3],[8,'Depilación bigote',15,300,3],[9,'Depilación bikini pubis',15,300,3],[10,'Depilación bikini brasileño',15,450,3],[11,'Depilación brazos completos',30,500,3],[12,'Depilación cara completa',15,500,3],[13,'Depilación media línea abdominal',10,200,3],[14,'Depilación media pierna',30,550,3,1],[15,'Depilación piernas completas',45,800,3,1],[16,'Depilación espalda completa',30,750,3,1],[17,'Depilación glúteos',30,550,3,1],[18,'Depilación pecho',30,600,3,1],
 [19,'Anticelulitis',30,350,2],[20,'Celluma antiacné',30,250,1,1],[21,'Masaje posquirúrgico de papada',30,250,2,1],[22,'Masaje reductivo',60,690,2,1],[23,'Posquirúrgico 360',60,650,2,1]].map(([id,n,d,p,k,ej])=>{const l=id>4&&id<19;return {id,n,d,p,k,ej:!!ej,eq:l?1:0,seg:l,web:true}});
 const cabinas=[[1,'Cabina 1 Faciales'],[2,'Cabina 2 Corporales'],[3,'Cabina 3 Depilaciones']].map(([id,n])=>({id,n}));
@@ -131,7 +131,7 @@ const cabinas=[[1,'Cabina 1 Faciales'],[2,'Cabina 2 Corporales'],[3,'Cabina 3 De
 const planes=[[20,2500],[6,4200],[5,3200],[7,3200],[8,3200],[10,5500],[9,4200],[11,8000],[12,5500],[16,7500],[17,5500],[13,2000],[14,5500],[18,6000],[15,8000],[21,2500],[22,5500],[23,6500]].map(([id,p])=>({id,n:servicios.find(s=>s.id===id).n,s:id,ses:id===22?8:10,p,c:Math.round(p*.12/50)*50}));
 // Horarios de ejemplo, de domingo a sábado, en minutos. null: no trabaja ese día.
 const semana=(l,s)=>[null,l,l,l,l,l,s].map(x=>x&&[...x]);
-const personal=[{id:1,n:'Carol',due:true,hor:semana([540,1140],[540,900])},{id:2,n:'Irma',hor:semana([540,1080],[540,900])},{id:3,n:'Yadira',hor:semana([600,1140],null)}];
+const personal=[[1,'Carol'],[2,'Irma'],[3,'Yadira']].map(([id,n])=>({id,n,due:id===1,hor:semana([540,1140],[540,900])}));
 // p 0: aplica a todas. Sin m1 y m2, el bloqueo es de día completo.
 let bloqueos=[{id:1,p:0,d1:'2027-01-01',d2:'2027-01-01',n:'Año Nuevo'},{id:2,p:3,d1:'2026-12-28',d2:'2026-12-28',m1:900,m2:960,n:'Permiso'}];
 const duena=()=>personal.find(p=>p.due).n;
@@ -140,9 +140,9 @@ const campos=[['motivo','Motivo de la visita'],['alergias','Alergias'],['salud',
 const TIPOS=[['c','Texto corto'],['l','Texto largo'],['sn','Sí o no'],['op','Lista de opciones']];
 const clientes=[
 [1,'Ana López','555-0101',{motivo:'Tensión en cuello y espalda',alergias:'Ninguna',evitar:'Presión fuerte en hombros',embarazo:'No'},[['14 nov','Masaje relajante','Pidió presión media. Se fue sin molestias.'],['17 oct','Masaje relajante','Primera visita.']],true],
-[2,'Lucía Ramos','555-0102',{motivo:'Puntos negros',alergias:'Fragancias',piel:'Mixta',embarazo:'No'},[['28 nov','Limpieza facial','Usar productos sin fragancia.']],true],
+[2,'Lucía Ramos','555-0102',{motivo:'Puntos negros',alergias:'Fragancias',piel:'Mixta',embarazo:'No'},[['28 nov','Facial','Usar productos sin fragancia.']],true],
 [3,'Rosa Medina','555-0103',{motivo:'Resequedad',piel:'Seca'},[],false],
-[4,'Paola Ruiz','555-0104',{motivo:'Limpieza de mantenimiento',alergias:'Ninguna',piel:'Grasa',embarazo:'No'},[['30 nov','Limpieza facial','Regresar en cuatro semanas.']],true],
+[4,'Paola Ruiz','555-0104',{motivo:'Limpieza de mantenimiento',alergias:'Ninguna',piel:'Grasa',embarazo:'No'},[['30 nov','Facial','Regresar en cuatro semanas.']],true],
 [5,'Daniela Cruz','555-0105',{motivo:'Relajación',alergias:'Aceite de almendras',embarazo:'No'},[['5 dic','Masaje relajante','Se usó aceite sin almendras.']],true],
 [6,'Teresa Vega','555-0106',{motivo:'Depilación de axilas y piernas',alergias:'Ninguna',embarazo:'No'},[],true],
 [7,'Karla Soto','555-0107',{motivo:'Relajación',alergias:'Ninguna',embarazo:'No'},[['12 dic','Masaje relajante','Prefiere música baja.']],true],
@@ -154,13 +154,13 @@ de0(6).paq=[{id:1,n:'Depilación axila',s:5,ses:10,fecha:'2026-09-21',usos:['202
 de0(5).paq=[{id:2,n:'Masaje reductivo',s:22,ses:8,fecha:'2026-11-06',usos:['2026-11-06','2026-11-13','2026-11-20','2026-11-27','2026-12-05']}];
 de0(7).laser={zonas:['Axila'],ses:[ses('2026-10-19','Carol',[9],''),ses('2026-11-23','Carol',[10],'Sin molestias.')]};
 function de0(id){return clientes.find(c=>c.id===id)}
-let citas=[[1,1,1,1,1,600,'Llegó'],[2,2,2,2,2,570,'Llegó',1],[3,3,3,3,3,660,'Llegó'],[4,4,2,1,2,720,'Confirmada'],[5,5,1,2,1,780,'Por confirmar'],[6,6,5,3,3,840,'Llegó'],[7,7,5,1,1,960,'Confirmada'],[8,8,3,2,2,1020,'Por confirmar'],
-[9,4,3,2,2,600,'Confirmada',0,1],[10,1,1,1,1,720,'Por confirmar',0,1],[11,3,8,3,3,960,'Confirmada',0,1],[12,5,2,3,2,630,'Confirmada',0,2],[13,8,14,2,3,690,'Por confirmar',0,2],[14,2,3,1,1,1020,'Confirmada',0,2],[15,7,1,2,1,660,'Confirmada',0,3],[16,6,4,1,2,780,'Por confirmar',0,3],[17,2,12,1,3,600,'Confirmada',0,5],[18,3,2,2,2,690,'Por confirmar',0,5]]
+let citas=[[1,1,1,1,1,600,'Llegó'],[2,2,2,2,2,570,'Llegó',1],[3,3,2,3,3,660,'Llegó'],[4,4,2,1,2,720,'Confirmada'],[5,5,1,2,1,780,'Por confirmar'],[6,6,5,3,3,840,'Llegó'],[7,7,5,1,1,960,'Confirmada'],[8,8,2,2,2,1020,'Por confirmar'],
+[9,4,2,2,2,600,'Confirmada',0,1],[10,1,1,1,1,720,'Por confirmar',0,1],[11,3,8,3,3,960,'Confirmada',0,1],[12,5,2,3,2,630,'Confirmada',0,2],[13,8,14,2,3,690,'Por confirmar',0,2],[14,2,2,1,1,1020,'Confirmada',0,2],[15,7,1,2,1,660,'Confirmada',0,3],[16,6,19,1,2,780,'Por confirmar',0,3],[17,2,12,1,3,600,'Confirmada',0,5],[18,3,2,2,2,690,'Por confirmar',0,5]]
 .map(([id,c,s,p,,m,e,pagada,f])=>({id,c,s,p,k:servicios.find(x=>x.id===s).k,m,e,pagada:!!pagada,f:f||0}));
 // Cada producto guarda lo vendido antes de hoy en piezas. Cada venta guarda el costo que tenía ese día.
 // Nombres y precios de venta reales; costos y existencias inventados.
 const productos=[[1,'Agua micelar 110 ml Creacosmetica',50,120,6,8,3],[2,'Ampolletas antiacné SNS',340,849,2,2,2],[3,'Ampolletas antiedad SNS',340,849,1,5,2],[4,'Ampolletas despigmentantes SNS',340,849,1,4,2],[5,'Ampolletas PDRN SNS',340,849,0,0,2],[6,'Bálsamo labial cocoa 7.5 g SNS',50,129,5,9,3],[7,'Bloqueador solar en polvo tono claro SNS',250,629,2,3,2],[8,'Contorno de ojos Lifting Glacé Creacosmetica',130,330,4,6,2],[9,'Crema efecto bótox coenzima Q10 SNS',240,599,1,4,2],[10,'Crema facial Hydrabalance hidratante Creacosmetica',120,300,3,7,2]].map(([id,n,c,v,q,ex,min])=>({id,n,c,v,q:ex,min,antes:{q,x:q*v,c:q*c}}));
-const movs=[{t:'s',n:'Limpieza facial, Lucía Ramos',x:500,f:'Tarjeta de crédito'},{t:'p',id:8,q:1,n:'Contorno de ojos Lifting Glacé Creacosmetica, 1 pieza',x:330,c:130,f:'Efectivo'}];
+const movs=[{t:'s',n:'Facial, Lucía Ramos',x:500,f:'Tarjeta de crédito'},{t:'p',id:8,q:1,n:'Contorno de ojos Lifting Glacé Creacosmetica, 1 pieza',x:330,c:130,f:'Efectivo'}];
 const fijos=[['Renta',18000],['Sueldos',36000],['Luz',2400],['Internet',650]].map(([n,x],id)=>({id,n,x}));
 const gastos=[['Toallas desechables',240,'Efectivo',28],['Aceite para masaje',320,'Transferencia',28],['Mantenimiento de equipo',2800,'Transferencia',15],['Publicidad',1500,'Tarjeta de crédito',3]].map(([n,x,f,d],id)=>({id,n,x,f,d}));
 const SERVDIC=91410-productos.reduce((a,p)=>a+p.antes.x,0);
@@ -183,7 +183,7 @@ const SEM=[['30 nov al 6 dic',[7100,8300,6050,3400]],['7 al 13 dic',[6900,8200,6
 const MES=[['Septiembre',[27000,31200,22100,14300]],['Octubre',[28100,33200,23500,15000]],['Noviembre',[28900,35400,24300,15700]],['Diciembre, al 28',[25100,30100,21960,14250],1]];
 let per='sem',cual=4;
 const HOY='2026-12-28',FECHAS=['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02'];
-let promos=[{id:1,n:'Faciales a $500',servs:[2,3],k:'f',x:500,de:'2026-12-01',a:'2026-12-31'}];
+let promos=[{id:1,n:'Faciales a $500',servs:[2],k:'f',x:500,de:'2026-12-01',a:'2026-12-31'}];
 // La promoción se aplica según el día de la cita. Si hay varias, gana el precio más bajo.
 const conPromo=(s,p)=>p.k==='f'?p.x:Math.round(s.p*(100-p.x)/100);
 const precio=a=>{const s=de(servicios,a.s),v=promos.filter(p=>p.servs.includes(s.id)&&p.de<=FECHAS[a.f]&&FECHAS[a.f]<=p.a&&conPromo(s,p)<s.p).sort((p,q)=>conPromo(s,p)-conPromo(s,q))[0];return {x:v?conPromo(s,v):s.p,antes:s.p,promo:v}};
@@ -199,7 +199,7 @@ const clienteDe=nom=>{let c=clientes.find(c=>norm(c.n)===norm(nom));if(!c){c={id
 const dicePaq=p=>'Sesión '+p.usos.length+' de '+p.ses+' usada. '+(quedan(p)?(quedan(p)===1?'Queda ':'Quedan ')+quedan(p)+'.':'Terminó su paquete.');
 const pideforma=()=>`<fieldset class="formas"><legend>Forma de pago</legend>${FORMAS.map((f,i)=>`<label for="mf${i}"><input type="radio" name="mf" id="mf${i}" value="${f}">${f}</label>`).join('')}</fieldset>`;
 let mensaje='Hola, {nombre}. Te recordamos tu cita en Be Center mañana, {fecha}, a las {hora}: {servicio}. ¿Nos confirmas?';
-const NOV={semanas:[['1 al 7',20100],['8 al 14',21850],['15 al 21',23400],['22 al 30',26650]],serv:[['Masaje relajante',40],['Limpieza facial',34],['Depilación',30],['Facial hidratante',20],['Exfoliación corporal',15]],ocup:[['Carol',74],['Irma',68],['Yadira',55]],cancel:11,clientes:96,regresan:61,prod:[['Ampolletas antiacné SNS',2380],['Contorno de ojos Lifting Glacé Creacosmetica',2090],['Crema facial Hydrabalance hidratante Creacosmetica',980]],util:[['Septiembre',27400],['Octubre',30150],['Noviembre',33600]]};
+const NOV={semanas:[['1 al 7',20100],['8 al 14',21850],['15 al 21',23400],['22 al 30',26650]],serv:[['Masaje relajante',40],['Facial',40],['Depilación',30],['Masaje reductivo',18],['Anticelulitis',11]],ocup:[['Carol',74],['Irma',68],['Yadira',55]],cancel:11,clientes:96,regresan:61,prod:[['Ampolletas antiacné SNS',2380],['Contorno de ojos Lifting Glacé Creacosmetica',2090],['Crema facial Hydrabalance hidratante Creacosmetica',980]],util:[['Septiembre',27400],['Octubre',30150],['Noviembre',33600]]};
 
 const CL={'Confirmada':'conf','Por confirmar':'pend','Llegó':'lleg'};
 const $=i=>document.getElementById(i);
@@ -459,7 +459,7 @@ vista.onclick=e=>{
   else if(d.qpers){const id=+d.qpers;if(de(personal,id).due)return avisar('Ese perfil tiene la parte privada y no se puede quitar.');if(citas.some(a=>a.p===id))return avisar(de(personal,id).n+' tiene citas esta semana. Cancélalas o cámbialas antes de quitar a esa persona.');if(personal.length<2)return avisar('Debe quedar al menos una persona.');personal.splice(personal.indexOf(de(personal,id)),1);bloqueos=bloqueos.filter(b=>b.p!==id);if(yo===id)yo=personal[0].id;if(ver==='p'+id)ver='todas';pintar();avisar('Persona quitada.')}
   else if(b.id==='milaser'){de(clientes,cli).laser={zonas:[],ses:[]};pintar();$('nz').focus()}
   else if(b.id==='mserv'){const id=Date.now();servicios.push({id,n:'Servicio nuevo',d:60,p:500,k:cabinas[0].id,eq:0,seg:false,web:true});abiertos.add('ds'+id);avisar();pintar();$('sn'+id).select()}
-  else if(b.id==='mpers'){const id=Date.now();personal.push({id,n:'Persona nueva',hor:semana([540,1140],null)});abiertos.add('pe'+id);avisar();pintar();$('pn'+id).select()}
+  else if(b.id==='mpers'){const id=Date.now();personal.push({id,n:'Persona nueva',hor:semana([540,1140],[540,900])});abiertos.add('pe'+id);avisar();pintar();$('pn'+id).select()}
 };
 vista.addEventListener('toggle',e=>{if(e.target.id)abiertos[e.target.open?'add':'delete'](e.target.id)},true);
 vista.addEventListener('input',e=>{

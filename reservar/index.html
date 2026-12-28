@@ -88,18 +88,16 @@ nav{width:100%;justify-content:space-between}header{justify-content:center}}
 // Servicios de Be Center. "ej" marca duración y precio de ejemplo. pq: precio del paquete; ses: sesiones, 10 si no se dice.
 const TIPOS=[['f','Faciales'],['c','Corporales'],['d','Depilación láser']];
 const TRAT=[
-{id:2,g:'f',n:'Limpieza facial',d:90,p:750,ej:1,t:'Limpieza a fondo del rostro, con exfoliación, extracción y mascarilla según tu tipo de piel.'},
-{id:3,g:'f',n:'Facial hidratante',d:60,p:600,ej:1,t:'Mascarilla y masaje facial para una piel seca o cansada.'},
+{id:2,g:'f',n:'Facial',d:60,p:600,ej:1,t:'Limpieza y cuidado del rostro según tu tipo de piel.'},
 {id:20,g:'f',n:'Celluma antiacné',d:30,p:250,ej:1,pq:2500,t:'Terapia de luz para piel con tendencia al acné.'},
 {id:1,g:'c',n:'Masaje relajante',d:60,p:650,ej:1,t:'Masaje de cuerpo completo con presión suave o media, para soltar la tensión y descansar.'},
-{id:4,g:'c',n:'Exfoliación corporal',d:45,p:500,ej:1,t:'Retira células muertas y deja la piel del cuerpo más suave.'},
 {id:19,g:'c',n:'Anticelulitis',d:30,p:350,t:'Sesión corporal enfocada en la apariencia de la celulitis.'},
 {id:22,g:'c',n:'Masaje reductivo',d:60,p:690,ej:1,pq:5500,ses:8,t:'Masaje corporal con presión firme.'},
 {id:21,g:'c',n:'Masaje posquirúrgico de papada',d:30,p:250,ej:1,pq:2500,t:'Consulta antes con el médico que te operó.'},
 {id:23,g:'c',n:'Posquirúrgico 360',d:60,p:650,ej:1,pq:6500,t:'Consulta antes con el médico que te operó.'},
 ...[[5,'axila',15,300,3200],[6,'abdomen',15,400,4200],[7,'barba',15,300,3200],[8,'bigote',15,300,3200],[9,'bikini pubis',15,300,4200],[10,'bikini brasileño',15,450,5500],[11,'brazos completos',30,500,8000],[12,'cara completa',15,500,5500],[13,'media línea abdominal',10,200,2000],[14,'media pierna',30,550,5500,1],[15,'piernas completas',45,800,8000,1],[16,'espalda completa',30,750,7500,1],[17,'glúteos',30,550,5500,1],[18,'pecho',30,600,6000,1]].map(([id,z,d,p,pq,ej])=>({id,g:'d',n:'Depilación '+z,d,p,pq,ej,t:''}))];
 // Horarios de ejemplo, de domingo a sábado, en minutos; null: no trabaja. Bloqueos: persona (o todas), día y, si no es todo el día, horas.
-const sem_=(l,x)=>[null,l,l,l,l,l,x],HOR={Carol:sem_([540,1140],[540,900]),Irma:sem_([540,1080],[540,900]),Yadira:sem_([600,1140],null)};
+const SEMANA=[null,...Array(5).fill([540,1140]),[540,900]],HOR={Carol:SEMANA,Irma:SEMANA,Yadira:SEMANA};
 const BLOQ=[['',20270101],['Yadira',20261228,900,960]];
 const PERS=Object.keys(HOR),ABRE=540,CIERRA=1140,DIAS=14;
 const $=i=>document.getElementById(i);
@@ -107,7 +105,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
 const pesos=n=>'$'+n.toLocaleString('es-MX')+' MXN';
 const hora=m=>(Math.floor(m/60)%12||12)+':'+String(m%60).padStart(2,'0')+(m<720?' a.m.':' p.m.');
 // Promoción de ejemplo. Vale según el día de la cita, igual que en el panel.
-const PROMO={n:'Faciales a $500',t:[2,3],p:500,de:20261201,a:20261231,fin:'31 de diciembre'};
+const PROMO={n:'Faciales a $500',t:[2],p:500,de:20261201,a:20261231,fin:'31 de diciembre'};
 const enPromo=(id,d)=>PROMO.t.includes(id)&&clave(d)>=PROMO.de&&clave(d)<=PROMO.a;
 const verCosto=(id,d)=>enPromo(id,d)?`<s class="chico"><span class="oculto">Antes </span>${pesos(trat(id).p)}</s> ${pesos(PROMO.p)}`:pesos(trat(id).p);
 const trat=id=>TRAT.find(t=>t.id===id);
