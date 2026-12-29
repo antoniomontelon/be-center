@@ -102,6 +102,7 @@ details .serv2{border:0;margin:0}details+button{margin-top:14px}
 .pest{display:inline-flex;flex-wrap:wrap;border:1px solid var(--claro);margin-bottom:12px}
 @media(max-width:560px){.inv{gap:10px 8px}.inv .nom{flex:1 1 100%}.inv>label:not(.an){width:84px}.inv .an,.inv label.an{flex:1 1 140px}}
 .puerta{max-width:460px}
+.cuenta{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;padding:0 5px;margin-left:5px;background:var(--cafe);color:#fff;font-size:13px;font-weight:600;line-height:1}.premio{background:#DDDFD3;border:1px solid var(--cafe)}.premio svg{width:22px;height:22px;vertical-align:-5px;margin-right:8px;color:var(--cafe)}
 .tarj{position:relative;overflow:hidden;max-width:460px;margin:20px 0;border-radius:14px;background:var(--salvia);padding:20px 22px;display:grid;gap:14px}.tarj>*{position:relative}.tarj>svg{position:absolute;inset:0;width:100%;height:100%}.tarj h3{font:400 26px/1 Italiana,Didot,serif;margin:0}.tarj .cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .sellos{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center;list-style:none;margin:0;padding:0}.sellos li{width:100%;max-width:54px;aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--cafe);background:#ffffff8c;display:grid;place-items:center;font-size:16px;color:var(--cafe)}.sellos .si{background:var(--cafe);border-style:solid;color:#fff}.sellos svg{width:58%;height:58%}
 .msj{white-space:pre-line}.felic{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--zona);border-radius:8px;padding:8px 14px;margin-bottom:12px}
@@ -284,13 +285,15 @@ const tarjeta=c=>{const n=sellos(c);return `<div class="tarj"><svg aria-hidden="
 <ol class="sellos" aria-label="${n} de ${META} sellos">${Array.from({length:META},(_,i)=>`<li${i<n?' class="si"':''}>${i===META-1?MONO:i<n?HOJA:i+1}</li>`).join('')}</ol>
 <p style="font-weight:500">${toca(c)?'¡Tarjeta completa! Le toca su regalo sorpresa.':n===META-1?'Le falta 1 sesión para su regalo sorpresa.':`Le faltan ${META-n} sesiones para su regalo sorpresa.`}</p>
 <div class="bot">${toca(c)?'<button class="lleno" id="canjea">Marcar regalo entregado</button>':''}<button id="msello">Mandarle su tarjeta por WhatsApp</button></div>${c.canjes.length?`<p style="font-size:14px">${cuantas(c.canjes.length,'tarjeta completada','tarjetas completadas')}. Último regalo entregado el ${fcorta(c.canjes.at(-1))}.</p>`:''}</div>`};
+// Aviso para las tres: se queda hasta que se marca el regalo como entregado.
+const avisoT=()=>{const xs=clientes.filter(toca);return xs.length?`<div class="felic premio"><span>${MONO}<b style="font-weight:500">${xs.length===1?esc(xs[0].n)+' completó 10 sesiones':xs.length+' clientas completaron 10 sesiones'}</b>. ${xs.length===1?'Le toca':'Les toca'} su regalo sorpresa.</span><button data-premio="${xs.length===1?xs[0].id:0}">${xs.length===1?'Ver su tarjeta':'Ver quiénes son'}</button></div>`:''};
 const alAnio=c=>visitasDe(c).filter(d=>d>=HACE12).length;
 const gastado=c=>suma(hist(c).flatMap(([,xs])=>xs.map(x=>x.x||0)));
 const nivel=c=>{const n=alAnio(c);return n>=5?'Frecuente':n>=2?'Regresa':n?'Primera visita':'Sin visitas'};
 const ausente=c=>!!ultima(c)&&ultima(c)<HACE3&&!citas.some(a=>a.c===c.id);
 const edad=(c,d=HOY)=>c.nac?d.slice(0,4)-c.nac.slice(0,4)-(d.slice(5)<c.nac.slice(5)?1:0):null;
 const faltan=c=>{if(!c.nac)return 999;let y=+HOY.slice(0,4);if(c.nac.slice(5)<HOY.slice(5))y++;return Math.round((Date.parse(y+c.nac.slice(4))-Date.parse(HOY))/864e5)};
-const GRUPOS={todos:['Todos',()=>true],cumple:['Cumpleaños en 30 días',c=>faltan(c)<=30],ausentes:['Más de 3 meses sin venir',ausente],frecuentes:['Frecuentes',c=>nivel(c)==='Frecuente']};
+const GRUPOS={todos:['Todos',()=>true],cumple:['Cumpleaños en 30 días',c=>faltan(c)<=30],ausentes:['Más de 3 meses sin venir',ausente],frecuentes:['Frecuentes',c=>nivel(c)==='Frecuente'],regalo:['Regalo por entregar',toca]};
 const enGrupo=g=>{const xs=clientes.filter(GRUPOS[g][1]);return g==='cumple'?xs.sort((a,b)=>faltan(a)-faltan(b)):g==='ausentes'?xs.sort((a,b)=>ultima(a)<ultima(b)?-1:1):g==='frecuentes'?xs.sort((a,b)=>alAnio(b)-alAnio(a)):xs};
 const buscaCli=nom=>clientes.find(c=>norm(c.n)===norm(nom.trim()));
 // Cuenta abierta: un renglón por servicio, producto o paquete.
@@ -462,7 +465,7 @@ agenda(){
   const quien=x=>ver==='cabinas'?de(cabinas,x.k).n:npers(x);
   const fila=x=>`<button class="fila" data-id="${x.id}" aria-expanded="${x.id===sel}"><b>${hora(x.m)}</b><span><i>${ncli(x)}</i><span class="chico">${nserv(x)}${pid?'':', '+quien(x)}${sesDe(x)?', sesión '+sesDe(x).n+' de '+sesDe(x).p.ses+' ya pagada':''}${x.nota?'. '+esc(x.nota):''}</span></span><span class="et ${CL[x.e]}">${x.e}</span></button>${x.id===sel?detalle(x):''}`;
   const lista=f=>mias.filter(x=>x.f===f).map(fila).join('')||'<p class="chico" style="padding:10px 0">Sin citas.</p>';
-  const cumples=()=>{const xs=clientes.filter(c=>c.nac&&(modo==='sem'?FECHAS:[FECHAS[dia]]).some(f=>f.slice(5)===c.nac.slice(5)));return xs.map(c=>`<div class="felic"><span><b style="font-weight:500">${faltan(c)?'El '+fcorta(HOY.slice(0,4)+c.nac.slice(4)).replace(/ \d+$/,'')+' cumple años ':'Hoy cumple años '}${esc(c.n)}</b></span>${botCum(c)}</div>`).join('')};
+  const cumples=()=>{const xs=clientes.filter(c=>c.nac&&(modo==='sem'?FECHAS:[FECHAS[dia]]).some(f=>f.slice(5)===c.nac.slice(5)));return avisoT()+xs.map(c=>`<div class="felic"><span><b style="font-weight:500">${faltan(c)?'El '+fcorta(HOY.slice(0,4)+c.nac.slice(4)).replace(/ \d+$/,'')+' cumple años ':'Hoy cumple años '}${esc(c.n)}</b></span>${botCum(c)}</div>`).join('')};
   const avisos=f=>bloqueos.filter(b=>b.d1<=FECHAS[f]&&FECHAS[f]<=b.d2&&(!pid||!b.p||b.p===pid)).map(b=>`<p class="chico" style="padding:6px 0"><b style="font-weight:500">${b.p?esc(de(personal,b.p).n)+' no atiende':'Nadie atiende'}</b> ${b.m1==null?'en todo el día':'de '+hora(b.m1)+' a '+hora(b.m2)}${b.n?', '+esc(b.n):''}</p>`).join('');
   const filas=ver==='cabinas'?cabinas.map(k=>[k.n.replace(/^(Cabina \d+).*/,'$1'),0,k.id]):personal.filter(p=>!pid||p.id===pid).map(p=>[p.n,p.id,0]);
   const ratos=f=>filas.map(([n,p,k])=>{const xs=libres(p,k,f);return `<div><b style="font-weight:500">${esc(n)}</b>${xs.length?`<div tabindex="0" role="group" aria-label="Horas libres, ${esc(n)}">${xs.map(([m])=>`<button ${datoslib(m,p,k,f)} aria-label="Agendar a las ${hora(m)}, ${esc(n)}, ${DIAS[f]}">${hora(m)}</button>`).join('')}</div>`:'<span class="chico">Sin horas libres</span>'}</div>`}).join('');
@@ -480,7 +483,7 @@ ${horas}${cs.map(([,p,k,f])=>col(p,k,f)).join('')}</div>${lado}</div>`;
 clientes(){
   const c=de(clientes,cli),ps=[['hist','Historial'],...HOJAS,['seg','Hoja de seguimiento']],g=GRUPOS[fcli];
   return `<div class="ver pest" role="group" aria-label="Clientes que se muestran">${Object.entries(GRUPOS).map(([k,[t]])=>`<button data-fcli="${k}" aria-pressed="${k===fcli}">${t}, ${enGrupo(k).length}</button>`).join('')}</div>
-<div class="dos fichas"><section aria-label="Lista de clientes"><label for="busca">Buscar cliente<input id="busca" type="search" autocomplete="off" value="${esc(busca)}"></label>${fcli==='todos'?'':`<button class="lleno" data-escribe="${fcli}" style="margin-top:12px;width:100%">Escribirles por WhatsApp</button>`}<div id="clis" style="margin-top:12px">${listaCli()}</div></section>
+<div class="dos fichas"><section aria-label="Lista de clientes"><label for="busca">Buscar cliente<input id="busca" type="search" autocomplete="off" value="${esc(busca)}"></label>${fcli==='todos'||fcli==='regalo'?'':`<button class="lleno" data-escribe="${fcli}" style="margin-top:12px;width:100%">Escribirles por WhatsApp</button>`}<div id="clis" style="margin-top:12px">${listaCli()}</div></section>
 <section id="ficha"><h2 tabindex="-1" id="nomficha">${esc(c.n)}</h2><div><span class="et2">${nivel(c)}</span>${ausente(c)?'<span class="et2">Más de 3 meses sin venir</span>':''}${c.desc?`<span class="et2">${c.desc}% en su próximo servicio</span>`:''}${regaloDe(c)?`<span class="et2">Regalo de cumpleaños: ${regaloDe(c)}% en su próxima cita, hasta el ${fcorta(c.regalo.hasta)}</span>`:''}${c.nac&&faltan(c)<=30?`<span class="et2">${faltan(c)?'Cumple años en '+cuantas(faltan(c),'día','días'):'Hoy cumple años'}</span>`:''}</div>
 <div class="datos"><div><b>${alAnio(c)}</b>Visitas en un año</div><div><b>${ultima(c)?fcorta(ultima(c)):'Ninguna'}</b>Última visita</div><div><b>${pesos(gastado(c))}</b>Ha gastado</div><div><b>${pesos(c.saldo)}</b>Saldo a favor</div></div>
 ${tarjeta(c)}
@@ -595,7 +598,7 @@ function campanias(){
   if(!camp)nuevaCamp('extra');
   const xs=enGrupo(camp.g),si=xs.filter(c=>c.promo),van=si.filter(c=>!camp.fuera.has(c.id)),no=xs.length-si.length,ej=van[0];
   return `<div class="par"><section><form class="panel" id="fcamp"><h2 style="margin:0">Campaña nueva</h2><div class="ver tv" role="group" aria-label="Mensaje de partida">${Object.entries(PLANT).map(([k,[t]])=>`<button type="button" data-plant="${k}" aria-pressed="${k===camp.k}">${t}</button>`).join('')}</div>
-<label for="cg">A quién<select id="cg">${op(Object.entries(GRUPOS).filter(([k])=>k!=='cumple').map(([k,[t]])=>[k,k==='todos'?'Todos los registrados':t]),camp.g)}</select></label>
+<label for="cg">A quién<select id="cg">${op(Object.entries(GRUPOS).filter(([k])=>k!=='cumple'&&k!=='regalo').map(([k,[t]])=>[k,k==='todos'?'Todos los registrados':t]),camp.g)}</select></label>
 <details id="quienes"${abiertos.has('quienes')?' open':''}><summary><b>${cuantas(van.length,'persona lo recibe','personas lo reciben')}</b><span>Elegir</span></summary>${si.map(c=>`<label class="chk" for="cc${c.id}"><input type="checkbox" id="cc${c.id}" data-cc="${c.id}"${camp.fuera.has(c.id)?'':' checked'}>${esc(c.n)}</label>`).join('')}</details>${no?`<p class="chico">${cuantas(no,'persona no acepta','personas no aceptan')} campañas y no se incluye${no>1?'n':''}.</p>`:''}
 <label for="ctx">Mensaje<textarea id="ctx" rows="6">${esc(camp.t)}</textarea></label>
 ${adm?`<label for="cd">Descuento en su próximo servicio, %<input id="cd" inputmode="numeric" autocomplete="off" value="${camp.desc||''}" placeholder="Sin descuento"></label>`:''}
@@ -686,8 +689,8 @@ const CANDADO='<svg width="12" height="14" viewBox="0 0 12 14" role="img" aria-l
 const perfiles=()=>op(personal.map(p=>[p.id,p.n]),yo);
 const encabezado=()=>{const [t,r]=TIT[seccion()]();$('titulo').textContent=t;$('resumen').textContent=r};
 const pintar=()=>{
-  const s=seccion();encabezado();
-  $('nav').innerHTML=menu().map(([h,t])=>`<a href="#${h}"${h===s?' aria-current="page"':''}>${t}${PRIV.includes(h)&&!adm?CANDADO:''}</a>`).join('');
+  const s=seccion(),n=clientes.filter(toca).length;encabezado();
+  $('nav').innerHTML=menu().map(([h,t])=>`<a href="#${h}"${h===s?' aria-current="page"':''}>${t}${PRIV.includes(h)&&!adm?CANDADO:''}${h==='clientes'&&n?`<span class="cuenta" role="img" aria-label="${cuantas(n,'regalo por entregar','regalos por entregar')}">${n}</span>`:''}</a>`).join('');
   $('acc').hidden=s!=='agenda';
   $('yo').innerHTML=perfiles();
   $('ver').innerHTML=op([['todas','Todas las agendas'],['cabinas','Por cabina'],...personal.map(p=>['p'+p.id,p.id===yo?'Mi agenda ('+p.n+')':'Agenda de '+p.n])],ver);
@@ -712,6 +715,7 @@ vista.onclick=e=>{
   else if(d.e==='x'){citas=citas.filter(x=>x.id!==sel);sel=null;pintar();avisar('Cita cancelada. El horario quedó libre.')}
   else if(d.e){de(citas,sel).e=d.e;avisar();pintar()}
   else if(d.wa){de(citas,+d.wa).wa=true;avisar();pintar();document.querySelector('[data-wa]').focus()}
+  else if(d.premio){const id=+d.premio;fcli=id?'todos':'regalo';cli=id||enGrupo('regalo')[0].id;busca='';ct='hist';ir('clientes');setTimeout(()=>document.querySelector('.tarj').scrollIntoView({block:'center'}),80)}
   else if(d.ficha){cli=+d.ficha;busca='';fcli='todos';ct=d.t||'hist';ir('clientes')}
   else if(d.abono){cli=+d.abono;busca='';fcli='todos';ct='hist';ir('clientes');setTimeout(()=>{$('abonos').scrollIntoView();$('ax').focus({preventScroll:true})},80)}
   else if(d.cu){de(citas,+d.cu).cu=true;avisar();pintar();document.querySelector(`[data-cu="${d.cu}"]`)?.focus()}
@@ -775,7 +779,7 @@ vista.onclick=e=>{
   else if(d.qserv){const id=+d.qserv;if(citas.some(a=>a.s===id))return avisar('Ese servicio tiene citas esta semana. Cancélalas o cámbialas antes de quitarlo.');if(planes.some(p=>p.s===id)||clientes.some(c=>c.paq.some(p=>p.s===id&&quedan(p))))return avisar('Ese servicio tiene paquetes. Quita primero el paquete o espera a que se terminen sus sesiones.');if(servicios.length<2)return avisar('Debe quedar al menos un servicio.');servicios.splice(servicios.indexOf(de(servicios,id)),1);pintar();avisar('Servicio quitado.')}
   else if(d.qpers){const id=+d.qpers;if(de(personal,id).due)return avisar('Ese perfil tiene la parte privada y no se puede quitar.');if(citas.some(a=>a.p===id))return avisar(de(personal,id).n+' tiene citas esta semana. Cancélalas o cámbialas antes de quitar a esa persona.');if(personal.length<2)return avisar('Debe quedar al menos una persona.');personal.splice(personal.indexOf(de(personal,id)),1);bloqueos=bloqueos.filter(b=>b.p!==id);if(yo===id)yo=personal[0].id;if(ver==='p'+id)ver='todas';pintar();avisar('Persona quitada.')}
   else if(b.id==='msello'){const c=de(clientes,cli);avisar('Simulado, no salió ningún mensaje: '+llena(textos[toca(c)?'sellofin':'sello'],c))}
-  else if(b.id==='canjea'){const c=de(clientes,cli);c.canjes.push(HOY);pintar();avisar('Regalo entregado. '+c.n+' empezó una tarjeta nueva.')}
+  else if(b.id==='canjea'){const c=de(clientes,cli);c.canjes.push(HOY);if(fcli==='regalo'){const xs=enGrupo('regalo');if(!xs.length)fcli='todos'}pintar();avisar('Regalo entregado. '+c.n+' empezó una tarjeta nueva.')}
   else if(b.id==='milaser'){de(clientes,cli).laser={zonas:[],ses:[]};pintar();$('nz').focus()}
   else if(b.id==='mserv'){const id=Date.now();servicios.push({id,n:'Servicio nuevo',d:60,p:500,k:cabinas[0].id,eq:0,seg:false,web:true,cu:'f'});abiertos.add('ds'+id);avisar();pintar();$('sn'+id).select()}
   else if(b.id==='mpers'){const id=Date.now();personal.push({id,n:'Persona nueva',hor:semana(),cs:20,cp:10,sue:0});abiertos.add('pe'+id);avisar();pintar();$('pn'+id).select()}
