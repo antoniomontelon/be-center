@@ -191,8 +191,8 @@ const clientes=[
 ].map(([id,n,tel,nac,confi,firma,f,visitas])=>({...nuevoCli(id,n),tel,nac,confi:!!confi,firma:!!firma,f,visitas}));
 const ses=(fecha,quien,pot,obs)=>({fecha,quien,pot,obs});
 de0(6).laser={zonas:['Axila','Media pierna'],ses:[ses('2026-09-21','Yadira',[10,12],'Sin molestias.'),ses('2026-10-26','Yadira',[11,13],'Enrojecimiento leve, se quitó el mismo día.'),ses('2026-11-30','Yadira',[12,14],'')]};
-de0(6).paq=[{id:1,n:'Depilación axila',s:5,ses:10,fecha:'2026-09-21',x:3200,usos:['2026-09-21','2026-10-26','2026-11-30']}];
-de0(5).paq=[{id:2,n:'Masaje reductivo',s:22,ses:8,fecha:'2026-11-06',usos:['2026-11-06','2026-11-13','2026-11-20','2026-11-27','2026-12-05'],x:5500}];
+de0(6).paq=[{id:1,n:'Depilación axila',s:5,ses:10,fecha:'2026-09-21',x:2500,usos:['2026-09-21','2026-10-26','2026-11-30']}];
+de0(5).paq=[{id:2,n:'Masaje reductivo',s:22,ses:10,fecha:'2026-11-06',usos:['2026-11-06','2026-11-13','2026-11-20','2026-11-27','2026-12-05'],x:5500}];
 de0(5).seg=[{id:1,trat:'Masaje reductivo',piel:'Normal',ses:[['2026-11-06','Primera sesión. Abdomen y cintura.'],['2026-11-13','Sin molestias.'],['2026-11-20','Presión firme, la toleró bien.'],['2026-11-27',''],['2026-12-05','Nota menos inflamación.']]}];
 de0(4).saldo=300;de0(4).abonos=[{fecha:'2026-12-21',n:'Anticipo de su facial',x:300,f:'Transferencia'}];
 de0(10).promo=false;
@@ -268,6 +268,13 @@ const zonasDe=s=>s.n.replace(/^Depilación (de )?/i,'').split(' + ').map(z=>z[0]
 const conZona=(c,s)=>{if(!s?.seg)return;c.laser=c.laser||{zonas:[],ses:[]};for(const z of zonasDe(s))if(!c.laser.zonas.some(x=>norm(x)===norm(z)))c.laser.zonas.push(z)};
 const paqZona=(c,z)=>c.paq.filter(p=>{const s=de(servicios,p.s);return s&&s.seg&&zonasDe(s).some(x=>norm(x)===norm(z))});
 const clienteDe=nom=>{let c=clientes.find(c=>norm(c.n)===norm(nom));if(!c){c=nuevoCli(Date.now(),nom);clientes.push(c)}return c};
+const digitos=t=>String(t||'').replace(/\D/g,'');
+// Devuelve {c} si se puede usar o crear la clienta, o {no} con lo que hay que corregir.
+const registra=(nom,tel)=>{const t=digitos(tel);if(!nom)return {no:'Escribe el nombre para agregar a la persona en Clientes.'};if(t&&t.length!==10)return {no:'Escribe los 10 dígitos del WhatsApp, o déjalo vacío.'};
+  const pt=t&&clientes.find(c=>digitos(c.tel)===t),pn=clientes.find(c=>norm(c.n)===norm(nom));
+  if(pt)return {c:pt,dice:norm(pt.n)===norm(nom)?'':'Ese WhatsApp ya es de '+pt.n+', se usó su perfil. '};
+  if(pn&&t&&pn.tel)return {no:'Ya hay una clienta llamada '+pn.n+' con otro teléfono. Si es otra persona, agrega su segundo apellido; si es la misma, deja vacío el WhatsApp.'};
+  const c=pn||clienteDe(nom);if(t)c.tel=t;return {c,dice:pn?'':c.n+' quedó en Clientes. '}};
 const dicePaq=p=>'Sesión '+p.usos.length+' de '+p.ses+' usada. '+(quedan(p)?(quedan(p)===1?'Queda ':'Quedan ')+quedan(p)+'.':'Terminó su paquete.');
 const pideforma=v=>`<fieldset class="formas"><legend>Forma de pago</legend>${FORMAS.map((f,i)=>`<label for="mf${i}"><input type="radio" name="mf" id="mf${i}" value="${f}"${f===v?' checked':''}>${f}</label>`).join('')}</fieldset>`;
 // Qué sesión ya pagada le toca a una cita que viene. Se reparten en orden de fecha.
@@ -302,7 +309,7 @@ const GRUPOS={todos:['Todos',()=>true],cumple:['Cumpleaños en 30 días',c=>falt
 const enGrupo=g=>{const xs=clientes.filter(GRUPOS[g][1]);return g==='cumple'?xs.sort((a,b)=>faltan(a)-faltan(b)):g==='ausentes'?xs.sort((a,b)=>ultima(a)<ultima(b)?-1:1):g==='frecuentes'?xs.sort((a,b)=>alAnio(b)-alAnio(a)):xs};
 const buscaCli=nom=>clientes.find(c=>norm(c.n)===norm(nom.trim()));
 // Cuenta abierta: un renglón por servicio, producto o paquete.
-const nuevaCta=()=>({cli:'',xs:[],sal:false,f:''});
+const nuevaCta=()=>({cli:'',tel:'',xs:[],sal:false,f:''});
 let cta=nuevaCta(),nl=1;
 // Regalo de cumpleaños: se guarda al felicitar, vence un mes después del cumpleaños y se usa una vez, en los servicios de una cita. Cuenta el día de la cita.
 let regalo=15;
@@ -448,7 +455,7 @@ const recordatorio=a=>{const c=de(clientes,a.c);return esc(llena(c.confi?textos.
 const cuidados=a=>esc(llena(textos.desp,de(clientes,a.c),a));
 const mensajeCita=a=>a.e==='Llegó'?!conCuidados(a)?'<p class="chico">Este servicio no manda mensaje de cuidados.</p>':`<div><h3>Cuidados después de la cita</h3><p class="msj">${cuidados(a)}</p><button data-cu="${a.id}" style="width:100%;margin-top:10px">${a.cu?'Enviar otra vez':'Enviar cuidados por WhatsApp'}</button><p class="chico" role="status" style="margin-top:8px">${a.cu?'Simulado: marcado como enviado. No salió ningún mensaje.':'En esta muestra el botón no envía nada.'}</p></div>`:
 `<div><h3>Recordatorio por WhatsApp</h3><p class="msj">${recordatorio(a)}</p>${a.hoy?'<p class="chico" style="margin-top:8px">No se envía: la cita se agregó el mismo día.</p>':`<button class="lleno" data-wa="${a.id}" style="width:100%;margin-top:10px">${a.wa?'Enviar otra vez':'Enviar por WhatsApp'}</button><p class="chico" role="status" id="wa" style="margin-top:8px">${a.wa?'Simulado: marcado como enviado. No salió ningún mensaje.':'Se manda un día antes de la cita. En esta muestra el botón no envía nada.'}</p>`}</div>`;
-const detalle=a=>`<div class="panel"><div><h2>${ncli(a)}</h2><p style="font-weight:500;margin-top:4px">${a.e}${a.paq?', con sesión de paquete':a.pagada?', pagada':''}</p></div>
+const detalle=a=>`<div class="panel"><div><h2>${ncli(a)}</h2><p style="font-weight:500;margin-top:4px">${a.e}${a.paq?', con sesión de paquete':a.pagada?', pagada':''}${a.sin?', sin cita':''}</p></div>
 <dl><dt>Servicio</dt><dd>${nserv(a)}, ${sesDe(a)?`sesión ${sesDe(a).n} de ${sesDe(a).p.ses}, ya pagada en su paquete`:a.paq?'incluido en su paquete':tprecio(a)}</dd><dt>Día</dt><dd>${DIAS[a.f]}</dd><dt>Horario</dt><dd>${hora(a.m)} a ${hora(fin(a))}</dd><dt>Atiende</dt><dd>${npers(a)}</dd><dt>Lugar</dt><dd>${de(cabinas,a.k).n}</dd>${eqde(a)?`<dt>Equipo</dt><dd>${esc(de(equipos,eqde(a)).n)}</dd>`:''}${de(clientes,a.c).saldo?`<dt>Saldo a favor</dt><dd>${pesos(de(clientes,a.c).saldo)}</dd>`:''}</dl>
 <label for="nc${a.id}">Notas de la cita<textarea id="nc${a.id}" data-ncita="${a.id}" rows="2">${esc(a.nota)}</textarea></label>
 <div class="bot">${a.e!=='Llegó'?a.f?'':'<button class="lleno" data-e="Llegó">Ya llegó</button>':a.pagada?'':conPaq(a)?`<button class="lleno" data-usa="${a.id}">Usar sesión del paquete</button><button data-cobrar="${a.id}">Abrir cuenta</button>`:`<button class="lleno" data-cobrar="${a.id}">Cobrar</button>`}${a.e==='Por confirmar'?'<button data-e="Confirmada">Confirmar</button>':''}<button data-ficha="${a.c}" data-t="${{f:'facial',n:'facial',m:'facial',t:'laser',d:'laser',c:'corporal'}[claseDe(de(servicios,a.s))]}">Ver ficha</button><button data-abono="${a.c}">Registrar anticipo</button>${a.pagada?'':'<button data-e="x">Cancelar cita</button>'}</div>
@@ -500,7 +507,7 @@ ${tarjeta(c)}
 ${ct==='hist'?historial(c):ct==='seg'?seguimiento(c):fichaDe(c,ct)}</section></div>`;
 },
 ventas(){
-  ponRegalo();
+  ponRegalo();if(sc)acomoda();
   const pc=citas.filter(a=>a.f===0&&a.e==='Llegó'&&!a.pagada),c=buscaCli(cta.cli),tot=suma(cta.xs.map(importe)),baja=suma(cta.xs.map(lleno))-tot,usa=cta.sal&&c?Math.min(c.saldo,tot):0,en=productos.filter(p=>!p.fuera&&p.v>0);
   const gente=v=>op(personal.map(p=>[p.id,p.n]),v),bs=[...new Set(movs.map(m=>m.b))];
   const linea=l=>{const p=paqDe(l),e=enPaq(l);return `<div class="linea"><div><b>${esc(l.n)}</b><button type="button" data-ql="${l.i}" aria-label="Quitar ${esc(l.n)}">Quitar</button></div>
@@ -508,10 +515,10 @@ ${p?`<label class="chk" for="lp${l.i}"><input type="checkbox" id="lp${l.i}" data
 <div class="linc">${l.k==='p'?`<label for="lq${l.i}">Piezas<input id="lq${l.i}" data-l="${l.i}" data-k="q" inputmode="numeric" autocomplete="off" value="${l.q}"></label>`:''}${e?'':`<label for="lx${l.i}">${l.k==='p'?'Precio c/u':'Precio'}<input id="lx${l.i}" data-l="${l.i}" data-k="x" inputmode="decimal" autocomplete="off"${adm?'':' readonly style="background:transparent" aria-description="Solo Carol puede cambiarlo"'} value="${l.x}"></label>`}<label for="lw${l.i}">${l.k==='s'?'Atendió':'Vendió'}<select id="lw${l.i}" data-l="${l.i}" data-k="quien">${gente(l.quien)}</select></label>${e||!adm?'':`<label for="ld${l.i}">Descuento %<input id="ld${l.i}" data-l="${l.i}" data-k="dto" inputmode="decimal" autocomplete="off" value="${l.dto}"></label>`}${e?'':`<label for="lc${l.i}">Comisión %<input id="lc${l.i}" data-l="${l.i}" data-k="pct" inputmode="decimal" autocomplete="off" value="${l.pct}"></label>`}</div>
 <p class="chico">${e?'Ya está pagado. No se cobra otra vez.':`${l.dto?`${l.dto}% de descuento: antes ${pesos(lleno(l))}, queda en ${pesos(importe(l))}. `:l.k==='p'&&l.q>1?pesos(importe(l))+' en total. ':''}Comisión de ${esc(de(personal,l.quien).n)}: ${pesos(comision(l))}`}${l.reg&&l.dto===l.reg&&!e?'. Regalo de cumpleaños.':''}${l.k==='s'&&l.s&&!e&&precio({s:l.s,f:0}).promo&&l.x===precio({s:l.s,f:0}).x?`. ${esc(precio({s:l.s,f:0}).promo.n)}, antes ${pesos(de(servicios,l.s).p)}.`:''}</p></div>`};
   const puedeDesc=c?.desc&&!cta.xs.some(l=>l.desc)&&cta.xs.find(l=>l.k==='s'&&l.s&&!enPaq(l)&&de(servicios,l.s).p*(100-c.desc)/100<importe(l));
-  return `<div class="par"><section>${pc.length?`<h2>Por cobrar</h2>${pc.map(x=>`<div class="lin"><span><b>${ncli(x)}</b>${nserv(x)}, ${conPaq(x)?`<span class="chico">en su paquete ${quedan(conPaq(x))===1?'queda':'quedan'} ${quedan(conPaq(x))} de ${conPaq(x).ses}</span>`:tprecio(x)}</span>${conPaq(x)?`<button data-usa="${x.id}">Usar sesión</button>`:`<button data-cobrar="${x.id}">Cobrar</button>`}</div>`).join('')}`:''}
+  return `<div class="par"><section>${sc?formSin():'<button class="lleno" id="asin" style="margin-bottom:28px">Llegó sin cita</button>'}${pc.length?`<h2>Por cobrar</h2>${pc.map(x=>`<div class="lin"><span><b>${ncli(x)}</b>${nserv(x)}, ${conPaq(x)?`<span class="chico">en su paquete ${quedan(conPaq(x))===1?'queda':'quedan'} ${quedan(conPaq(x))} de ${conPaq(x).ses}</span>`:tprecio(x)}</span>${conPaq(x)?`<button data-usa="${x.id}">Usar sesión</button>`:`<button data-cobrar="${x.id}">Cobrar</button>`}</div>`).join('')}`:''}
 <h2${pc.length?' class="mas"':''}>Ventas de hoy</h2>${bs.map(b=>{const ms=movs.filter(m=>m.b===b),m=ms[0],sal=suma(ms.map(m=>m.x-(m.pag??m.x)));return `<div class="lin"><span><b>${m.cl?esc(de(clientes,m.cl).n):'Venta de mostrador'}</b>${esc(ms.map(m=>m.n+(m.q>1?', '+m.q+' piezas':'')+(m.dto?', con '+m.dto+'% de descuento':'')).join('; '))}<span class="chico" style="display:block">${m.f}${sal&&m.f!=='Saldo a favor'?', y '+pesos(sal)+' de saldo a favor':''}</span></span><span>${pesos(suma(ms.map(m=>m.x)))}</span></div>`}).join('')}</section>
 <section><form class="panel" id="fventa"><h2 style="margin:0">Cuenta</h2>
-<label for="vcli">Cliente<input id="vcli" list="lcv" autocomplete="off" placeholder="Opcional si solo compra producto" value="${esc(cta.cli)}"></label><datalist id="lcv">${clientes.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
+<label for="vcli">Cliente<input id="vcli" list="lcv" autocomplete="off" value="${esc(cta.cli)}"></label><datalist id="lcv">${clientes.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>${cta.cli&&!c?`<label for="vtel">WhatsApp, 10 dígitos<input id="vtel" type="tel" inputmode="tel" autocomplete="off" value="${esc(cta.tel)}"></label><p class="chico">Es nueva. Al cobrar queda en Clientes.</p>`:''}
 ${cta.xs.map(linea).join('')||'<p class="chico">Agrega todo lo que se hizo o se lleva. Se cobra junto.</p>'}
 ${puedeDesc?`<div class="felic" style="background:#fff;margin:0"><span>Tiene ${c.desc}% en su próximo servicio</span><button type="button" id="apldesc">Aplicar</button></div>`:''}
 <div class="linea"><div class="ver tv" role="group" aria-label="Qué se agrega">${[['serv','Servicio'],['prod','Producto'],['paq','Paquete'],['otro','Otro']].map(([k,x])=>`<button type="button" data-tv="${k}" aria-pressed="${k===tv}">${x}</button>`).join('')}</div>
@@ -648,6 +655,19 @@ const editorP=x=>{const g=fichaP(x),v=cat==='venta',im=foto??(x.g?imgP(g,''):'')
 <label for="e_d">Texto del producto<textarea id="e_d" rows="6">${esc(g.d)}</textarea></label><label for="e_u">Modo de uso<textarea id="e_u" rows="3">${esc(g.u)}</textarea></label>
 ${v?`<div><label class="chk" for="e_w"><input type="checkbox" id="e_w"${g.web===false?'':' checked'}>Sale en la página para clientes</label><label class="chk" for="e_ok"><input type="checkbox" id="e_ok"${g.ok?' checked':''}>Mostrar el modo de uso a las clientas</label></div>`:''}
 <div class="bot"><button class="lleno">Guardar cambios</button><button type="button" id="cprod">Cancelar</button></div></form>`};
+// Quien llega sin cita: se aparta su hora de hoy y se abre su cuenta. Solo salen horas en que se puede.
+let sc=null;
+const citaSin=m=>({id:0,s:sc.s,p:sc.p,k:sc.k,m,f:0}),motivo=n=>{if(fin(n)>CIERRA)return 'Terminaría después de las '+hora(CIERRA)+'.';const no=nopuede(n),x=!no&&choca(n,citas);return no||(x?porque(n,x).replace(' Elige otro horario.',''):'')};
+const horasSin=()=>Array.from({length:(CIERRA-ABRE)/15},(_,i)=>ABRE+i*15).filter(m=>!motivo(citaSin(m)));
+const ahora=()=>{const d=new Date();return Math.floor((d.getHours()*60+d.getMinutes())/15)*15};
+const acomoda=()=>{if(!sc.s)return;const hs=horasSin();if(!hs.includes(sc.m))sc.m=hs.find(m=>m>=ahora())??hs[0]??null};
+const formSin=()=>{const s=de(servicios,sc.s),ya=buscaCli(sc.n),hs=s?horasSin():[],m=ahora(),no=s&&m>=ABRE&&m<CIERRA?motivo(citaSin(m)):'';
+  return `<form class="panel" id="fsin" style="margin-bottom:28px"><h2 style="margin:0">Llegó sin cita</h2>
+<label for="sc_s">Qué quiere<select id="sc_s" data-sc="s">${op([[0,'Solo comprar producto'],...servicios.map(x=>[x.id,x.n+', '+x.d+' min, '+pesos(precio({s:x.id,f:0}).x)])],sc.s)}</select></label>
+<label for="sc_n">Nombre<input id="sc_n" data-sc="n" list="lcv" autocomplete="off" value="${esc(sc.n)}"></label>${ya?`<p class="chico">Ya está en Clientes${ya.tel?', con el teléfono '+esc(ya.tel):''}. Se usa su perfil.</p>`:''}${ya?.tel?'':`<label for="sc_t">WhatsApp, 10 dígitos<input id="sc_t" data-sc="t" type="tel" inputmode="tel" autocomplete="off" value="${esc(sc.t)}"></label>`}${ya?'':'<p class="chico">Al continuar queda en Clientes.</p>'}
+${s?`<label for="sc_p">Atiende<select id="sc_p" data-sc="p">${op(personal.map(x=>[x.id,x.n]),sc.p)}</select></label><label for="sc_k">Cabina<select id="sc_k" data-sc="k">${op(cabinas.map(x=>[x.id,x.n]),sc.k)}</select></label>
+${hs.length?`<label for="sc_m">Hora de hoy<select id="sc_m" data-sc="m">${op(hs.map(m=>[m,hora(m)]),sc.m)}</select></label>`:'<p>Hoy ya no hay una hora libre con esa persona y esa cabina. Prueba con otra.</p>'}${no&&hs.length?`<p class="chico">Ahorita no se puede. ${esc(no)}</p>`:''}`:''}
+<div class="bot">${s&&!hs.length?'':`<button class="lleno">${s?'Apartar y abrir cuenta':'Abrir cuenta'}</button>`}<button type="button" id="csin">Volver</button></div></form>`};
 function listaInv(){
   const xs=enInv(cat).filter(x=>norm(x.n).includes(norm(binv.trim()))).sort((a,b)=>!!b.g-!!a.g),venta=cat==='venta',mueble=cat==='mueble';
   const num_=(x,k,t)=>`<label for="i${k}${x.id}">${t}<input id="i${k}${x.id}" data-inv="${x.id}" data-k="${k}" inputmode="${k==='c'?'decimal':'numeric'}" autocomplete="off" value="${x[k]??''}"></label>`;
@@ -720,7 +740,7 @@ const libre=()=>{const a=de(citas,sel);if(a&&((modo==='dia'&&a.f!==dia)||(ver[0]
 $('ver').onchange=e=>{ver=e.target.value;libre()};
 $('modo').onclick=e=>{const v=e.target.dataset.v;if(v){modo=v;const a=de(citas,sel);if(v==='dia'&&a)dia=a.f;if(v==='sem'&&!cel.matches)sel=null;libre()}};
 $('ant').onclick=()=>{dia--;libre()};$('sig').onclick=()=>{dia++;libre()};$('hoy').onclick=()=>{dia=0;libre()};
-$('yo').onchange=e=>{adm=false;edita=0;camp=null;pide=false;yo=+e.target.value;if(mt==='txt'&&!jefa())mt='rec';if(location.hash&&location.hash.slice(1)!==seccion())history.replaceState(null,'','#agenda');ver='p'+yo;libre();avisar('Entraste como '+de(personal,yo).n+'. Ves tu agenda y puedes abrir las demás en el menú de agendas.')};
+$('yo').onchange=e=>{sc=null;adm=false;edita=0;camp=null;pide=false;yo=+e.target.value;if(mt==='txt'&&!jefa())mt='rec';if(location.hash&&location.hash.slice(1)!==seccion())history.replaceState(null,'','#agenda');ver='p'+yo;libre();avisar('Entraste como '+de(personal,yo).n+'. Ves tu agenda y puedes abrir las demás en el menú de agendas.')};
 $('nueva').onclick=()=>{forma={};avisar();pintar();$('fc').focus()};
 const vista=$('vista');
 vista.onclick=e=>{
@@ -796,6 +816,8 @@ vista.onclick=e=>{
   else if(d.qpers){const id=+d.qpers;if(de(personal,id).due)return avisar('Ese perfil tiene la parte privada y no se puede quitar.');if(citas.some(a=>a.p===id))return avisar(de(personal,id).n+' tiene citas esta semana. Cancélalas o cámbialas antes de quitar a esa persona.');if(personal.length<2)return avisar('Debe quedar al menos una persona.');personal.splice(personal.indexOf(de(personal,id)),1);bloqueos=bloqueos.filter(b=>b.p!==id);if(yo===id)yo=personal[0].id;if(ver==='p'+id)ver='todas';pintar();avisar('Persona quitada.')}
   else if(b.id==='msello'){const c=de(clientes,cli);avisar('Simulado, no salió ningún mensaje: '+llena(textos[toca(c)?'sellofin':'sello'],c))}
   else if(b.id==='canjea'){const c=de(clientes,cli);c.canjes.push(HOY);if(fcli==='regalo'){const xs=enGrupo('regalo');if(!xs.length)fcli='todos'}pintar();avisar('Regalo entregado. '+c.n+' empezó una tarjeta nueva.')}
+  else if(b.id==='asin'){sc={s:servicios[0]?.id||0,p:yo,k:servicios[0]?.k||cabinas[0].id,m:null,n:'',t:''};avisar();pintar();$('sc_s').focus()}
+  else if(b.id==='csin'){sc=null;avisar();pintar();$('asin').focus()}
   else if(d.eprod){edita=+d.eprod;foto=null;avisar();pintar();$('feprod').scrollIntoView({block:'start'});$('e_n').focus({preventScroll:true})}
   else if(b.id==='cprod'){const id=edita;edita=0;foto=null;avisar();pintar();document.querySelector(`[data-eprod="${id}"]`)?.focus()}
   else if(b.id==='qfoto'){foto='';$('efoto').hidden=true;$('sinfoto').hidden=false;b.hidden=true}
@@ -819,6 +841,8 @@ vista.addEventListener('input',e=>{
   else if(d.llega)llega[d.llega]=t.value;
   else if(d.campo)de(clientes,cli).f[d.campo]=t.value;
   else if(d.ncita)de(citas,+d.ncita).nota=t.value;
+  else if(d.sc)sc[d.sc]=t.type==='text'||t.type==='tel'?t.value.trim():+t.value;
+  else if(t.id==='vtel')cta.tel=t.value.trim();
   else if(d.tx){textos[d.tx]=t.value;if($('ejcum'))$('ejcum').textContent=llena(t.value,enGrupo('cumple').find(c=>c.promo)||clientes[0])}
   else if(t.id==='ctx'){camp.t=t.value;const ej=enGrupo(camp.g).find(c=>c.promo&&!camp.fuera.has(c.id));if(ej)$('ejem').textContent=llena(camp.t,ej)}
   else if(t.id==='cd')camp.desc=num(t.value)||0;
@@ -829,6 +853,7 @@ const achica=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image
 vista.addEventListener('change',e=>{
   const t=e.target,d=t.dataset;
   if(t.id==='ef'){const f=t.files[0];if(!f)return;achica(f).then(u=>{if(!$('efoto'))return;foto=u;$('efoto').src=u;$('efoto').hidden=false;$('sinfoto').hidden=true;$('qfoto').hidden=false;avisar('Foto lista. Falta guardar los cambios.')}).catch(()=>avisar('No se pudo abrir esa foto. Prueba con otra en JPG o PNG.'))}
+  else if(d.sc){sc[d.sc]='nt'.includes(d.sc)?t.value.trim():+t.value;if(d.sc==='s'&&sc.s)sc.k=de(servicios,sc.s).k;if(d.sc!=='t'){avisar();pintar();if(d.sc!=='n')$(t.id).focus();else($('sc_t')||$('sc_n')).focus()}}
   else if(d.pag){const v=t.value.trim();if(!v){t.value=PAG[d.pag];return avisar('Ese texto no puede quedar vacío.')}if(d.pag==='tel'&&v.replace(/\D/g,'').length!==10){t.value=PAG.tel;return avisar('Escribe los 10 dígitos del WhatsApp.')}PAG[d.pag]=d.pag==='tel'?v.replace(/\D/g,''):d.pag==='ig'?v.replace(/^@/,''):v;t.value=PAG[d.pag];avisar('Listo. Ya cambió en la página para clientes.')}
   else if(d.preg_){PAG.preg[+d.preg_][+d.j]=t.value.trim();avisar('Listo. Ya cambió en la página para clientes.')}
   else if(d.ts){de(servicios,+d.ts).t=t.value.trim();avisar('Texto guardado. Ya cambió en la página para clientes.')}
@@ -838,6 +863,7 @@ vista.addEventListener('change',e=>{
   else if(d.sn){de(clientes,cli)[d.sn]=t.checked;$('clis').innerHTML=listaCli();encabezado()}
   else if(d.dato){const c=de(clientes,cli);if(d.dato==='nac'&&t.value>HOY){t.value=c.nac;return avisar('Esa fecha todavía no llega.')}c[d.dato]=t.value.trim();pintar();avisar('Dato guardado.')}
   else if(d.marca){const f=de(clientes,cli).f,xs=[].concat(f[d.marca]||[]);f[d.marca]=t.checked?[...xs,t.value]:xs.filter(x=>x!==t.value)}
+  else if(t.id==='vtel')cta.tel=t.value.trim();
   else if(t.id==='vcli'){cta.cli=t.value.trim();cta.sal=false;avisar();pintar()}
   else if(t.id==='sal'){cta.sal=t.checked;pintar();$('sal').focus()}
   else if(t.name==='mf'&&$('fventa'))cta.f=t.value;
@@ -903,6 +929,16 @@ vista.addEventListener('submit',e=>{
     if(x)return avisar(porque(n,x));
     const c=clienteDe(nom);
     n.c=c.id;conZona(c,de(servicios,n.s));citas.push(n);sel=n.id;dia=n.f;if(ver[0]==='p')ver='p'+n.p;forma=false;pintar();const sp=sesDe(n);avisar('Cita agregada a la muestra.'+(sp?' Es la sesión '+sp.n+' de '+sp.p.ses+' y ya está pagada.':''));
+  }else if(e.target.id==='fsin'){
+    const s=de(servicios,sc.s),ocup=cta.xs.length>0;
+    if(!s&&ocup)return avisar('Hay una cuenta abierta. Cóbrala o vacíala antes de abrir otra.');
+    const n=s&&{...citaSin(+$('sc_m').value),id:Date.now(),e:'Llegó',hoy:true,sin:true,pagada:false,nota:''},no=s&&motivo(n);if(no)return avisar(no);
+    const g=registra($('sc_n').value.trim(),$('sc_t')?.value);if(g.no){avisar(g.no);return}
+    sc=null;tv='prod';
+    if(!s){cta=nuevaCta();cta.cli=g.c.n;pintar();$('fventa').scrollIntoView({block:'nearest'});return avisar(g.dice+'Agrega lo que se lleva y cobra.')}
+    n.c=g.c.id;conZona(g.c,s);citas.push(n);const dice=g.dice+'Quedó apartado hoy a las '+hora(n.m)+' con '+de(personal,n.p).n+', en '+de(cabinas,n.k).n+'. ';
+    if(ocup){pintar();return avisar(dice+'Está en Por cobrar, porque ya había una cuenta abierta.')}
+    abreCita(n);tv='prod';pintar();$('fventa').scrollIntoView({block:'nearest'});avisar(dice+'Puedes agregar productos y cobrar ahora, o después desde Por cobrar.');
   }else if(e.target.id==='feprod'){
     if(!adm)return;const venta=cat==='venta',x=de(INV[cat][1],edita),n=$('e_n').value.trim(),v=venta?num($('e_v').value||'0'):0,c=num($('e_c').value||'0'),ml=$('e_ml').value.trim()?num($('e_ml').value):'';
     if(!n)return avisar('El nombre no puede quedar vacío.');if(!(v>=0&&c>=0))return avisar('Escribe el precio y el costo con números.');if(ml!==''&&!(ml>0))return avisar('Escribe los mililitros con números.');
@@ -916,8 +952,10 @@ vista.addEventListener('submit',e=>{
     de(clientes,cli).visitas.unshift([HOY,'Nota',yo,0,t]);pintar();avisar('Nota guardada en la ficha.');
   }else if(e.target.id==='fventa'){
     if(!cta.xs.length)return avisar('Agrega algo a la cuenta.');const van_=buscaCli(cta.cli),antes_=van_?llevaS(van_):0;
-    const quiere=cta.xs.some(l=>l.k==='k');if(quiere&&!cta.cli)return avisar('Escribe el nombre del cliente para guardar su paquete.');
-    const c=cta.cli?buscaCli(cta.cli)||clienteDe(cta.cli):null,ls=cta.xs.map(l=>({...l,paq:enPaq(l)?paqDe(l):null,x_:importe(l),com:comision(l)})),tot=suma(ls.map(l=>l.x_)),usa=cta.sal&&c?Math.min(c.saldo,tot):0;
+    if(!cta.cli)return avisar('Escribe el nombre del cliente. Si es la primera vez que viene, queda en Clientes.');
+    if(suma(cta.xs.map(importe))-(cta.sal&&van_?Math.min(van_.saldo,suma(cta.xs.map(importe))):0)>0&&!cta.f)return avisar('Marca la forma de pago.');
+    let nueva_='';if(!van_){const g=registra(cta.cli,cta.tel);if(g.no)return avisar(g.no);nueva_=g.dice;if(g.c.n!==cta.cli){cta.cli=g.c.n;pintar();return avisar(g.dice+'Revisa la cuenta y vuelve a cobrar.')}}
+    const c=buscaCli(cta.cli),ls=cta.xs.map(l=>({...l,paq:enPaq(l)?paqDe(l):null,x_:importe(l),com:comision(l)})),tot=suma(ls.map(l=>l.x_)),usa=cta.sal&&c?Math.min(c.saldo,tot):0;
     if(tot-usa>0&&!cta.f)return avisar('Marca la forma de pago.');
     const b=Date.now(),dice=[];let falta=usa,j=0;
     for(const l of ls){
@@ -932,7 +970,7 @@ vista.addEventListener('submit',e=>{
     }
     if(c){c.saldo-=usa;if(ls.some(l=>l.desc&&l.dto))c.desc=0;if(ls.some(l=>l.reg&&l.dto&&!l.paq)){c.regalo=null;dice.push('Ya usó su regalo de cumpleaños')}if(usa)c.abonos.unshift({fecha:HOY,n:'Se usó en su cuenta',x:-usa})}
     if(c&&llevaS(c)>antes_)dice.push(diceS(c));
-    cta=nuevaCta();pintar();avisar((tot?'Cuenta registrada por '+pesos(tot)+'.':'Registrado, sin nada por cobrar.')+dice.map(x=>' '+x+(x.endsWith('.')?'':'.')).join(''));
+    cta=nuevaCta();pintar();avisar(nueva_+(tot?'Cuenta registrada por '+pesos(tot)+'.':'Registrado, sin nada por cobrar.')+dice.map(x=>' '+x+(x.endsWith('.')?'':'.')).join(''));
   }else if(e.target.id==='fabono'){
     const c=de(clientes,cli),x=num($('ax').value),ant=$('at').value==='a',f=document.querySelector('#fabono [name=mf]:checked')?.value,n=$('an').value.trim()||(ant?'Anticipo':'Saldo a favor');
     if(!(x>0))return avisar('Escribe un monto mayor a cero.');if(ant&&!f)return avisar('Marca la forma de pago.');

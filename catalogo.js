@@ -35,8 +35,8 @@ const TEXTOS_S={"1":"Presiones suaves y movimientos lentos para relajar los mús
 "43":"",
 "44":""};
 for(const s of servicios){s.t=TEXTOS_S[s.id]||'';if(s.d===90&&s.id<37)s.dt='60 a 90 minutos';if([32,33,40].includes(s.id))s.des=true;if(s.id>41&&s.id<45)s.sp=s.web=true}
-// Servicio y precio del paquete, de Reservo; 19 y 41 a 44, del menú. Son de 10 sesiones, menos 19 y 22, de 8. El costo es inventado.
-const planes=[[20,2500],[6,4200],[5,3200],[7,3200],[8,3200],[10,5500],[9,4200],[11,8000],[12,5500],[16,7500],[17,5500],[13,2000],[14,5500],[18,6000],[15,8000],[21,2500],[22,5500],[23,6500],[19,3500],[41,2500],[42,6000],[43,11000],[44,4000]].map(([id,p])=>({id,n:servicios.find(s=>s.id===id).n,s:id,ses:id===22||id===19?8:10,p,c:Math.round(p*.12/50)*50}));
+// Servicio y precio del paquete, del menú; 12, 13 y 20, de Reservo. Son de 10 sesiones, menos 19, de 8. El costo es inventado.
+const planes=[[20,2500],[6,3500],[5,2500],[7,2500],[8,2500],[10,4000],[9,2500],[11,4500],[12,5500],[16,4500],[17,4000],[13,2000],[14,3000],[18,4500],[15,6000],[21,3000],[22,5500],[23,6500],[19,3500],[41,2500],[42,6000],[43,11000],[44,4000]].map(([id,p])=>({id,n:servicios.find(s=>s.id===id).n,s:id,ses:id===19?8:10,p,c:Math.round(p*.12/50)*50}));
 planes.forEach(p=>{if(p.s>41&&p.s<45)p.t='Paquete combinado de 10 sesiones.'});
 // Textos de la página para clientes. Carol los cambia en Ajustes.
 const PAG={titulo:'Un rato para ti',intro:'Faciales, masajes y depilación láser. Escríbenos, resolvemos tus dudas y te agendamos.',horario:'Lunes a domingo de 9:00 a.m. a 8:00 p.m.',dir:'Paseo de las Ceibas 75, Real Hacienda, Villa de Álvarez, Colima',ig:'becenter.col',tel:'3122019983',
