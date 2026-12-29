@@ -102,6 +102,7 @@ details .serv2{border:0;margin:0}details+button{margin-top:14px}
 .pest{display:inline-flex;flex-wrap:wrap;border:1px solid var(--claro);margin-bottom:12px}
 @media(max-width:560px){.inv{gap:10px 8px}.inv .nom{flex:1 1 100%}.inv>label:not(.an){width:84px}.inv .an,.inv label.an{flex:1 1 140px}}
 .puerta{max-width:460px}
+.trasfoto{display:block;padding-left:94px;margin-top:-14px;position:relative}
 .cuenta{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;padding:0 5px;margin-left:5px;background:var(--cafe);color:#fff;font-size:13px;font-weight:600;line-height:1}.premio{background:#DDDFD3;border:1px solid var(--cafe)}.premio svg{width:22px;height:22px;vertical-align:-5px;margin-right:8px;color:var(--cafe)}
 .tarj{position:relative;overflow:hidden;max-width:460px;margin:20px 0;border-radius:14px;background:var(--salvia);padding:20px 22px;display:grid;gap:14px}.tarj>*{position:relative}.tarj>svg{position:absolute;inset:0;width:100%;height:100%}.tarj h3{font:400 26px/1 Italiana,Didot,serif;margin:0}.tarj .cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .sellos{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center;list-style:none;margin:0;padding:0}.sellos li{width:100%;max-width:54px;aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--cafe);background:#ffffff8c;display:grid;place-items:center;font-size:16px;color:var(--cafe)}.sellos .si{background:var(--cafe);border-style:solid;color:#fff}.sellos svg{width:58%;height:58%}
@@ -136,20 +137,23 @@ details .serv2{border:0;margin:0}details+button{margin-top:14px}
 <div class="acc" id="acc"><div class="ver fl" role="group" aria-label="Cambiar fecha"><button id="ant" aria-label="Día anterior">‹</button><button id="hoy">Hoy</button><button id="sig" aria-label="Día siguiente">›</button></div><label for="ver"><select id="ver" aria-label="Agenda que se muestra"></select></label><div class="ver" id="modo" role="group" aria-label="Día o semana"><button data-v="dia">Día</button><button data-v="sem">Semana</button></div><button class="lleno" id="nueva">Nueva cita</button></div></div>
 </section>
 <main><p id="aviso" role="status" hidden></p><div id="vista"></div></main>
+<script src="productos.js"></script>
 <script>
 {
 // Datos inventados. Los cambios viven en memoria y se pierden al recargar.
 const equipos=[{id:1,n:'Equipo de depilación'}];
-// Servicios y paquetes de Be Center en Reservo. Duración y precio por sesión inventados: 1, 2, 14 a 18 y 20 a 34. cu: qué textos de indicaciones y cuidados le tocan.
+// Precios por sesión del menú de Be Center (dic 2026) o de Reservo. Tatuaje, estrías y despigmentación son desde ese precio. Inventados: precio de 2 y 20 a 23, duración de depilación y de 39 y 40. En faciales el menú dice 60 a 90 minutos y se apartan 90. 42 a 44 son los paquetes combinados; su precio suelto es la suma. cu: qué textos de indicaciones y cuidados le tocan.
 // id, nombre, minutos, precio, cabina que se propone
-const servicios=[[1,'Masaje relajante',60,650,2],[2,'Facial',60,600,1],
-[5,'Depilación axila',15,300,3],[6,'Depilación abdomen',15,400,3],[7,'Depilación barba',15,300,3],[8,'Depilación bigote',15,300,3],[9,'Depilación bikini pubis',15,300,3],[10,'Depilación bikini brasileño',15,450,3],[11,'Depilación brazos completos',30,500,3],[12,'Depilación cara completa',15,500,3],[13,'Depilación media línea abdominal',10,200,3],[14,'Depilación media pierna',30,550,3],[15,'Depilación piernas completas',45,800,3],[16,'Depilación espalda completa',30,750,3],[17,'Depilación glúteos',30,550,3],[18,'Depilación pecho',30,600,3],
+const servicios=[[1,'Masaje relajante',60,500,2],[2,'Facial',60,600,1],
+[5,'Depilación axila',15,300,3],[6,'Depilación abdomen',15,400,3],[7,'Depilación barba',15,300,3],[8,'Depilación bigote',15,300,3],[9,'Depilación bikini pubis',15,300,3],[10,'Depilación bikini brasileño',15,450,3],[11,'Depilación brazos completos',30,500,3],[12,'Depilación cara completa',15,500,3],[13,'Depilación media línea abdominal',10,200,3],[14,'Depilación media pierna',30,350,3],[15,'Depilación piernas completas',45,650,3],[16,'Depilación espalda completa',30,500,3],[17,'Depilación glúteos',30,450,3],[18,'Depilación pecho',30,500,3],
 [19,'Anticelulitis',30,350,2],[20,'Celluma antiacné',30,250,1,'n'],[21,'Masaje posquirúrgico de papada',30,250,2],[22,'Masaje reductivo',60,690,2],[23,'Posquirúrgico 360',60,650,2],
-[24,'Limpieza facial profunda',60,700,1],[25,'H2O hydra',60,850,1],[26,'Hidratación profunda',60,750,1],[34,'Antiacné',60,800,1],[27,'Hollywood peel',45,1200,1],[28,'Lifting antiage',60,950,1],
-[29,'Microneedling',60,1300,1,'m'],[30,'Factores de crecimiento',60,1500,1,'m'],[31,'PDRN + exosomas',60,1900,1,'m'],[32,'Eliminación de tatuaje',30,900,2,'t'],[33,'Eliminación de estrías',45,1000,2,'t']].map(([id,n,d,p,k,cu])=>{const l=id>4&&id<19;return {id,n,d,p,k,eq:l?1:0,seg:l,web:true,cu:cu||(l?'d':k===1?'f':'c')}});
+[24,'Limpieza facial profunda',90,600,1],[25,'H2O hydra',90,750,1],[26,'Hidratación profunda',90,650,1],[34,'Antiacné',90,750,1],[27,'Hollywood peel',90,800,1],[28,'Lifting antiage',90,750,1],
+[29,'Microneedling',90,1000,1,'m'],[30,'Factores de crecimiento',90,1500,1,'m'],[31,'PDRN + exosomas',90,1500,1,'m'],[32,'Eliminación de tatuaje',30,350,2,'t'],[33,'Eliminación de estrías',45,350,2,'t'],
+[35,'Limpieza profunda de espalda',90,650,1,'n'],[36,'Limpieza profunda de espalda y glúteos',90,750,1,'n'],[37,'Descarga muscular',60,550,2],[38,'Masaje descontracturante',60,600,2],[39,'Drenaje linfático',60,750,2],[40,'Despigmentación corporal',45,350,2,'n'],
+[41,'Depilación medio brazo',15,300,3],[42,'Depilación axila + bikini brasileño',30,750,3],[43,'Depilación axila + bikini brasileño + piernas completas + bigote',90,1700,3],[44,'Depilación bigote + barba',30,600,3]].map(([id,n,d,p,k,cu])=>{const l=id>4&&id<19||id>40;return {id,n,d,p,k,eq:l?1:0,seg:l,web:id<42,cu:cu||(l?'d':k===1?'f':'c')}});
 const cabinas=[[1,'Cabina 1 Faciales'],[2,'Cabina 2 Corporales'],[3,'Cabina 3 Depilaciones']].map(([id,n])=>({id,n}));
-// Servicio y precio del paquete. Son de 10 sesiones, menos los reductivos, de 8. El costo es inventado.
-const planes=[[20,2500],[6,4200],[5,3200],[7,3200],[8,3200],[10,5500],[9,4200],[11,8000],[12,5500],[16,7500],[17,5500],[13,2000],[14,5500],[18,6000],[15,8000],[21,2500],[22,5500],[23,6500]].map(([id,p])=>({id,n:servicios.find(s=>s.id===id).n,s:id,ses:id===22?8:10,p,c:Math.round(p*.12/50)*50}));
+// Servicio y precio del paquete, de Reservo; 19 y 41 a 44, del menú. Son de 10 sesiones, menos 19 y 22, de 8. El costo es inventado.
+const planes=[[20,2500],[6,4200],[5,3200],[7,3200],[8,3200],[10,5500],[9,4200],[11,8000],[12,5500],[16,7500],[17,5500],[13,2000],[14,5500],[18,6000],[15,8000],[21,2500],[22,5500],[23,6500],[19,3500],[41,2500],[42,6000],[43,11000],[44,4000]].map(([id,p])=>({id,n:servicios.find(s=>s.id===id).n,s:id,ses:id===22||id===19?8:10,p,c:Math.round(p*.12/50)*50}));
 // La agenda va de 9 a.m. a 8 p.m. los siete días, como pidió Carol. hor: de domingo a sábado, en minutos; null: no trabaja ese día.
 const ABRE=540,CIERRA=1200,semana=()=>Array.from({length:7},()=>[ABRE,CIERRA]);
 // sue: sueldo por semana, inventado. cs y cp: comisión propuesta por servicio y por producto, en porcentaje. Las dio Carol; se cambian en cada cobro.
@@ -212,6 +216,10 @@ function de1(id){return citas.find(a=>a.id===id)}
 // Cada producto guarda lo vendido antes de hoy en piezas. Cada venta guarda el costo que tenía ese día.
 // Nombres y precios de venta reales; costos y existencias inventados.
 const productos=[[1,'Agua micelar 110 ml Creacosmetica',50,120,6,8,3],[2,'Ampolletas antiacné SNS',340,849,2,2,2],[3,'Ampolletas antiedad SNS',340,849,1,5,2],[4,'Ampolletas despigmentantes SNS',340,849,1,4,2],[5,'Ampolletas PDRN SNS',340,849,0,0,2],[6,'Bálsamo labial cocoa 7.5 g SNS',50,129,5,9,3],[7,'Bloqueador solar en polvo tono claro SNS',250,629,2,3,2],[8,'Contorno de ojos Lifting Glacé Creacosmetica',130,330,4,6,2],[9,'Crema efecto bótox coenzima Q10 SNS',240,599,1,4,2],[10,'Crema facial Hydrabalance hidratante Creacosmetica',120,300,3,7,2]].map(([id,n,c,v,q,ex,min])=>({id,n,c,v,q:ex,min,antes:{q,x:q*v,c:q*c}}));
+// Los de la guía de Creacosmética entran sin precio ni existencias: Carol los escribe. g: su imagen y texto.
+window.PG_TODO=true;
+productos.find(p=>p.id===8).g='lifting-glance';productos.find(p=>p.id===10).g='hydrabalance';
+GUIA.forEach((x,i)=>{if(!x.cab&&!productos.some(p=>p.g===x.k))productos.push({id:101+i,n:x.n,c:0,v:0,q:0,min:null,antes:{q:0,x:0,c:0},g:x.k})});
 // Cada renglón de una cuenta es un movimiento. b: cuenta; cl: cliente; quien y com: comisión; pag: lo que entró hoy, sin saldo a favor.
 const movs=[{t:'s',b:1,cl:2,s:2,n:'Facial',x:600,quien:2,com:120,f:'Tarjeta de crédito'},{t:'p',b:1,cl:2,id:8,q:1,n:'Contorno de ojos Lifting Glacé Creacosmetica',x:330,c:130,quien:2,com:33,f:'Tarjeta de crédito'}];
 const fijos=[['Renta',18000],['Luz',2400],['Internet',650]].map(([n,x],id)=>({id,n,x}));
@@ -220,6 +228,7 @@ const SERVDIC=91410-productos.reduce((a,p)=>a+p.antes.x,0);
 // Contraseña de ejemplo. La página es pública: aquí no protege nada, solo enseña cómo se vería.
 const CLAVE='spa2026',PRIV=['finanzas','estadisticas','ajustes'];
 const insumos=[['Aceite para masaje, 1 litro',4,2,320],['Gel conductor para láser',1,2,180],['Toallas desechables, paquete',6,3,120],['Mascarilla hidratante',10,4,65],['Guantes, caja',3,2,140]].map(([n,q,min,c],i)=>({id:i+1,n,q,min,c}));
+GUIA.forEach((x,i)=>{if(x.cab)insumos.push({id:101+i,n:x.n,q:0,min:null,c:0,g:x.k})});
 const muebles=[['Camilla',3,'Una por cabina','Bueno',4800],['Carrito auxiliar',3,'Uno por cabina','Bueno',1200],['Lámpara con lupa',2,'Cabinas 1 y 2','Necesita reparación',950],['Sillón de recepción',1,'Recepción','Bueno',3500]].map(([n,q,lugar,est,c],i)=>({id:i+1,n,q,lugar,est,c}));
 const INV={venta:['Productos para venta',productos],cabina:['Insumos y productos para cabina',insumos],mueble:['Mobiliario',muebles]},ESTADOS=['Bueno','Necesita reparación','Fuera de uso'];
 let cat='venta',binv='',llega={};
@@ -259,9 +268,9 @@ const quedan=p=>p.ses-p.usos.length,libre_=p=>quedan(p)>0&&!p.usos.includes(HOY)
 const conPaq=a=>a.f===0&&!a.pagada?de(clientes,a.c).paq.find(p=>p.s===a.s&&libre_(p)):null;
 // Usa una sesión, a lo más una por día, y deja saldada la cita de hoy de ese servicio.
 const usar=(c,p)=>{if(!libre_(p))return false;p.usos.push(HOY);const a=citas.find(a=>a.c===c.id&&a.s===p.s&&a.f===0&&a.e==='Llegó'&&!a.pagada);if(a){a.pagada=true;a.paq=p.id}return true};
-const zonaDe=s=>{const z=s.n.replace(/^Depilación (de )?/i,'');return z[0].toUpperCase()+z.slice(1)};
-const conZona=(c,s)=>{if(!s?.seg)return;c.laser=c.laser||{zonas:[],ses:[]};const z=zonaDe(s);if(!c.laser.zonas.some(x=>norm(x)===norm(z)))c.laser.zonas.push(z)};
-const paqZona=(c,z)=>c.paq.filter(p=>{const s=de(servicios,p.s);return s&&s.seg&&norm(zonaDe(s))===norm(z)});
+const zonasDe=s=>s.n.replace(/^Depilación (de )?/i,'').split(' + ').map(z=>z[0].toUpperCase()+z.slice(1));
+const conZona=(c,s)=>{if(!s?.seg)return;c.laser=c.laser||{zonas:[],ses:[]};for(const z of zonasDe(s))if(!c.laser.zonas.some(x=>norm(x)===norm(z)))c.laser.zonas.push(z)};
+const paqZona=(c,z)=>c.paq.filter(p=>{const s=de(servicios,p.s);return s&&s.seg&&zonasDe(s).some(x=>norm(x)===norm(z))});
 const clienteDe=nom=>{let c=clientes.find(c=>norm(c.n)===norm(nom));if(!c){c=nuevoCli(Date.now(),nom);clientes.push(c)}return c};
 const dicePaq=p=>'Sesión '+p.usos.length+' de '+p.ses+' usada. '+(quedan(p)?(quedan(p)===1?'Queda ':'Quedan ')+quedan(p)+'.':'Terminó su paquete.');
 const pideforma=v=>`<fieldset class="formas"><legend>Forma de pago</legend>${FORMAS.map((f,i)=>`<label for="mf${i}"><input type="radio" name="mf" id="mf${i}" value="${f}"${f===v?' checked':''}>${f}</label>`).join('')}</fieldset>`;
@@ -496,7 +505,7 @@ ${ct==='hist'?historial(c):ct==='seg'?seguimiento(c):fichaDe(c,ct)}</section></d
 },
 ventas(){
   ponRegalo();
-  const pc=citas.filter(a=>a.f===0&&a.e==='Llegó'&&!a.pagada),c=buscaCli(cta.cli),tot=suma(cta.xs.map(importe)),baja=suma(cta.xs.map(lleno))-tot,usa=cta.sal&&c?Math.min(c.saldo,tot):0,en=productos.filter(p=>!p.fuera);
+  const pc=citas.filter(a=>a.f===0&&a.e==='Llegó'&&!a.pagada),c=buscaCli(cta.cli),tot=suma(cta.xs.map(importe)),baja=suma(cta.xs.map(lleno))-tot,usa=cta.sal&&c?Math.min(c.saldo,tot):0,en=productos.filter(p=>!p.fuera&&p.v>0);
   const gente=v=>op(personal.map(p=>[p.id,p.n]),v),bs=[...new Set(movs.map(m=>m.b))];
   const linea=l=>{const p=paqDe(l),e=enPaq(l);return `<div class="linea"><div><b>${esc(l.n)}</b><button type="button" data-ql="${l.i}" aria-label="Quitar ${esc(l.n)}">Quitar</button></div>
 ${p?`<label class="chk" for="lp${l.i}"><input type="checkbox" id="lp${l.i}" data-lp="${l.i}"${e?' checked':''}>Descontar de su paquete, ${quedan(p)===1?'queda':'quedan'} ${quedan(p)} de ${p.ses}</label>`:''}
@@ -530,7 +539,7 @@ inventario(){
   const xs=enInv(cat),venta=cat==='venta',mueble=cat==='mueble';
   const nota=venta?'Las piezas bajan solas al vender. Cuando llegue mercancía, escribe cuántas en Llegaron y guarda. '+(adm?'El costo y el precio se cambian en Finanzas.':duena()+' agrega o quita productos.'):mueble?'Lo que hay en el spa, dónde está y en qué estado.':'Lo que se usa en los tratamientos. Baja la cantidad cuando se acabe o se abra uno.';
   return `<div class="ver pest" role="group" aria-label="Inventario que se muestra">${Object.entries(INV).map(([k,[t]])=>`<button data-cat="${k}" aria-pressed="${k===cat}">${t}</button>`).join('')}</div>
-<p style="margin-bottom:8px">${nota}</p>${adm?`<p><b style="font-weight:500">Valor a precio de costo: ${pesos(suma(xs.map(x=>x.q*x.c)))}</b></p>`:''}
+<p style="margin-bottom:8px">${nota}${mueble?'':' Mantén el dedo sobre un producto con foto para leer qué hace; en computadora, pasa el cursor.'}</p>${adm?`<p><b style="font-weight:500">Valor a precio de costo: ${pesos(suma(xs.map(x=>x.q*x.c)))}</b></p>`:''}
 <div class="herr"><label for="binv">Buscar por nombre<input id="binv" type="search" autocomplete="off" value="${esc(binv)}"></label><button id="bajar">Descargar listado</button></div>
 <div id="lisinv">${listaInv()}</div>
 ${venta&&xs.length?'<div class="fijar"><button class="lleno" id="guardaex">Guardar existencias</button></div>':''}
@@ -540,7 +549,7 @@ finanzas(){
   const m=mes(),lin=(t,x,c)=>`<div class="lin ${c||''}"><span><b>${t}</b></span><span>${pesos(x)}</span></div>`;
   return `<p class="nota">Costos, gastos y totales inventados. Solo ${esc(duena())} ve esta sección. <button id="salir" style="margin:6px 0 0 6px">Cerrar la parte privada</button></p>
 <div class="cifras"><div><b>${pesos(m.queda)}</b>Utilidad de diciembre</div><div><b>${pesos(m.px-m.pc)}</b>Utilidad de productos</div><div><b>${pesos(m.fi+m.ge)}</b>Gastos del mes</div></div>
-${pago()}<section><h2>Productos</h2>${m.prod.filter(o=>!o.p.fuera).map(({p,q,x,c})=>`<div class="prod"><label for="pn_${p.id}">Producto<input id="pn_${p.id}" data-prod="${p.id}" data-k="n" autocomplete="off" value="${esc(p.n)}"></label><label for="pc_${p.id}">Te cuesta<input id="pc_${p.id}" data-prod="${p.id}" data-k="c" inputmode="decimal" autocomplete="off" value="${p.c}"></label><label for="pv_${p.id}">Lo vendes<input id="pv_${p.id}" data-prod="${p.id}" data-k="v" inputmode="decimal" autocomplete="off" value="${p.v}"></label><span>Ganas por pieza<b>${pesos(p.v-p.c)}</b></span><button data-qprod="${p.id}" aria-label="Quitar ${esc(p.n)}">Quitar</button><span style="grid-column:1/-1;min-height:0" class="chico">En diciembre: ${cuantas(q,'pieza','piezas')}, utilidad de ${pesos(x-c)}</span></div>`).join('')||'<p class="chico" style="margin-bottom:14px">Todavía no hay productos.</p>'}
+${pago()}<section><h2>Productos</h2>${(xs=>{const fila=({p,q,x,c})=>`<div class="prod"><label for="pn_${p.id}">Producto<input id="pn_${p.id}" data-prod="${p.id}" data-k="n" autocomplete="off" value="${esc(p.n)}"></label><label for="pc_${p.id}">Te cuesta<input id="pc_${p.id}" data-prod="${p.id}" data-k="c" inputmode="decimal" autocomplete="off" value="${p.c}"></label><label for="pv_${p.id}">Lo vendes<input id="pv_${p.id}" data-prod="${p.id}" data-k="v" inputmode="decimal" autocomplete="off" value="${p.v}"></label><span>Ganas por pieza<b>${pesos(p.v-p.c)}</b></span><button data-qprod="${p.id}" aria-label="Quitar ${esc(p.n)}">Quitar</button><span style="grid-column:1/-1;min-height:0" class="chico">En diciembre: ${cuantas(q,'pieza','piezas')}, utilidad de ${pesos(x-c)}</span></div>`,con=xs.filter(o=>o.p.v>0),sin=xs.filter(o=>!(o.p.v>0));return (con.map(fila).join('')||'<p class="chico" style="margin-bottom:14px">Todavía no hay productos con precio.</p>')+(sin.length?`<details id="sinp"${abiertos.has('sinp')?' open':''} style="margin-bottom:20px"><summary><b>${cuantas(sin.length,'producto sin precio','productos sin precio')}</b><span>Al escribir cuánto cuesta y en cuánto se vende, sale en Ventas</span></summary><div style="padding-top:12px">${sin.map(fila).join('')}</div></details>`:'')})(m.prod.filter(o=>!o.p.fuera))}
 <form id="fprod" class="prod" style="border:0"><label for="np">Producto nuevo<input id="np" autocomplete="off"></label><label for="nc">Te cuesta<input id="nc" inputmode="decimal" autocomplete="off"></label><label for="nv">Lo vendes<input id="nv" inputmode="decimal" autocomplete="off"></label><label for="nq">Piezas<input id="nq" inputmode="numeric" autocomplete="off"></label><button class="lleno">Agregar</button></form></section>
 <div class="par mas"><section><h2>Gastos fijos</h2><p class="chico" style="margin-bottom:12px">Se restan completos cada mes.</p>${lin('Sueldos',nomina())}<p class="chico" style="margin:6px 0 14px">Sale de Pago de la semana: el sueldo semanal por 52 semanas, entre 12 meses. Las comisiones se restan aparte.</p>${fijos.map(g=>`<div class="fijo"><span>${esc(g.n)}</span><input data-fijo="${g.id}" id="gf${g.id}" aria-label="Monto de ${esc(g.n)}" inputmode="decimal" autocomplete="off" value="${g.x}"><button data-qfijo="${g.id}" aria-label="Quitar ${esc(g.n)}">Quitar</button></div>`).join('')}
 <h2 class="mas">Gastos generales</h2>${gastos.map(g=>`<div class="lin"><span><b>${esc(g.n)}</b><span class="chico">${g.d} dic, ${g.f}</span></span><span>${pesos(g.x)} <button data-qgasto="${g.id}" aria-label="Quitar ${esc(g.n)}" style="padding:0 12px;margin-left:8px">Quitar</button></span></div>`).join('')||'<p class="chico">Sin gastos este mes.</p>'}</section>
@@ -634,9 +643,9 @@ function respuesta(x,v){
   return `<select ${at}>${op([['','Sin responder'],...(v&&!ops.includes(v)?[v,...ops]:ops).map(o=>[o,o])],v)}</select>`;
 }
 function listaInv(){
-  const xs=enInv(cat).filter(x=>norm(x.n).includes(norm(binv.trim()))),venta=cat==='venta',mueble=cat==='mueble';
-  const num_=(x,k,t)=>`<label for="i${k}${x.id}">${t}<input id="i${k}${x.id}" data-inv="${x.id}" data-k="${k}" inputmode="${k==='c'?'decimal':'numeric'}" autocomplete="off" value="${x[k]}"></label>`;
-  return xs.map(x=>`<div class="inv"><div class="nom">${venta?`<b>${esc(x.n)}</b><span class="chico">Se vende en ${pesos(x.v)}</span>`:`<input id="in${x.id}" data-inv="${x.id}" data-k="n" aria-label="Nombre" autocomplete="off" value="${esc(x.n)}">`}${poco(x)?`${venta?'<br>':''}<span class="falta">${x.q?'Por acabarse':'Agotado'}</span>`:''}</div>
+  const xs=enInv(cat).filter(x=>norm(x.n).includes(norm(binv.trim()))).sort((a,b)=>!!b.g-!!a.g),venta=cat==='venta',mueble=cat==='mueble';
+  const num_=(x,k,t)=>`<label for="i${k}${x.id}">${t}<input id="i${k}${x.id}" data-inv="${x.id}" data-k="${k}" inputmode="${k==='c'?'decimal':'numeric'}" autocomplete="off" value="${x[k]??''}"></label>`;
+  return xs.map(x=>`<div class="inv"><div class="nom">${x.g?prodGuia(x.g,'',x.n):''}${venta?`${x.g?'':`<b>${esc(x.n)}</b>`}<span class="chico${x.g?' trasfoto':''}">${x.v?'Se vende en '+pesos(x.v):'Falta su precio'}</span>`:x.g?'':`<input id="in${x.id}" data-inv="${x.id}" data-k="n" aria-label="Nombre" autocomplete="off" value="${esc(x.n)}">`}${poco(x)?`${venta?'<br>':''}<span class="falta">${x.q?'Por acabarse':'Agotado'}</span>`:''}</div>
 ${venta?num_(x,'q','Quedan')+`<label for="ll${x.id}">Llegaron<input id="ll${x.id}" data-llega="${x.id}" inputmode="numeric" autocomplete="off" placeholder="0" value="${esc(llega[x.id]||'')}"></label>`:`<div class="paso"><button data-mas="${x.id}" data-d="-1" id="me${x.id}" aria-label="Quitar uno de ${esc(x.n)}"${x.q?'':' disabled'}>−</button>${num_(x,'q',mueble?'Cantidad':'Quedan')}<button data-mas="${x.id}" data-d="1" id="ma${x.id}" aria-label="Agregar uno de ${esc(x.n)}">+</button></div>`}
 ${mueble?`<label class="an" for="il${x.id}">Lugar<input id="il${x.id}" data-inv="${x.id}" data-k="lugar" autocomplete="off" value="${esc(x.lugar)}"></label><label class="an" for="ie${x.id}" style="width:190px">Estado<select id="ie${x.id}" data-inv="${x.id}" data-k="est">${op(ESTADOS.map(e=>[e,e]),x.est)}</select></label>`:num_(x,'min','Avisar con')}
 ${adm&&!venta?num_(x,'c','Te cuesta'):''}${venta&&!adm?'':`<button ${venta?'data-qprod':'data-qinv'}="${x.id}" aria-label="Eliminar ${esc(x.n)}">Eliminar</button>`}</div>`).join('')||`<p class="chico" style="padding:14px 0">${binv.trim()?'No hay nada con ese nombre.':'Todavía no hay nada aquí.'}</p>`;
@@ -827,6 +836,7 @@ vista.addEventListener('change',e=>{
   else if(t.id==='cg'){camp.g=t.value;camp.fuera.clear();pintar();$('cg').focus()}
   else if(d.cc){camp.fuera[t.checked?'delete':'add'](+d.cc);pintar();$(t.id).focus()}
   else if(d.inv){const x=de(INV[cat][1],+d.inv),k=d.k,tx=['n','lugar','est'].includes(k),v=tx?t.value.trim():num(t.value);
+    if(k==='min'&&!t.value.trim()){x.min=null;pintar();return avisar('Ya no avisará cuando se acabe.')}
     if(k==='n'&&!v||!tx&&!(k==='c'?v>=0:entero(v))){t.value=x[k];avisar(k==='n'?'El nombre no puede quedar vacío.':'Escribe una cantidad con números.')}else{x[k]=v;pintar();avisar('Inventario actualizado.')}}
   else if(t.id==='cual'){cual=+t.value;pintar();$('cual').focus()}
   else if(t.id==='ok_')$('lox').textContent=t.value==='f'?'Precio en pesos':'Porcentaje';
@@ -838,7 +848,7 @@ vista.addEventListener('change',e=>{
   else if(d.fijo){const g=de(fijos,+d.fijo),v=num(t.value);if(v>0){g.x=v;pintar();avisar('Gasto fijo actualizado.')}else{t.value=g.x;avisar('Escribe un monto mayor a cero.')}}
   else if(d.prod){const p=de(productos,+d.prod),v=d.k==='n'?t.value.trim():num(t.value);
     if(d.k==='n'?!v:!(v>=0)){t.value=p[d.k];avisar(d.k==='n'?'El nombre no puede quedar vacío.':'Escribe el monto con números.')}
-    else{p[d.k]=v;pintar();avisar(p.v<p.c?p.n+' se vende por debajo de lo que cuesta.':'Producto actualizado. El cambio cuenta para las ventas nuevas.')}}
+    else{p[d.k]=v;pintar();avisar(!(p.v>0)?'Guardado. Falta en cuánto se vende '+p.n+'.':p.v<p.c?p.n+' se vende por debajo de lo que cuesta.':'Producto actualizado. El cambio cuenta para las ventas nuevas.')}}
   else if(d.preg){const x=de(campos,d.preg),v=t.value.trim();if(v){x.n=v;avisar('Pregunta actualizada en todas las fichas.')}else{t.value=x.n;avisar('La pregunta no puede quedar vacía. Si ya no la usas, quítala.')}}
   else if(d.tipo){const x=de(campos,d.tipo);x.t=t.value;pintar();avisar((x.t==='op'||x.t==='m')&&!x.ops.length?'Escribe las opciones de esa pregunta.':'Tipo de respuesta actualizado.');$((x.t==='op'||x.t==='m'?'o-':'t-')+x.id).focus()}
   else if(d.ops){const x=de(campos,d.ops);x.ops=[...new Set(t.value.split(',').map(o=>o.trim()).filter(Boolean))];avisar(x.ops.length?'Opciones actualizadas.':'Escribe al menos una opción.')}
