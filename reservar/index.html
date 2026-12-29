@@ -62,7 +62,7 @@ dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px}d
 </head>
 <body>
 <p class="aviso">Muestra de diseño: algunos precios y duraciones son ejemplos.</p>
-<header><a href="#inicio" aria-label="Be Center, inicio"><img src="../logo.png" alt="Be Center" width="70" height="64"></a><nav aria-label="Principal"><a href="#trat">Tratamientos</a><a href="#productos">Productos</a><a href="#tarjeta">Tarjeta</a><a href="#preguntas">Preguntas</a></nav></header>
+<header><a href="#inicio" aria-label="Be Center, inicio"><img src="../logo.png" alt="Be Center" width="70" height="64"></a><nav aria-label="Principal"><a href="#trat">Tratamientos</a><a href="#productos">Productos</a><a href="#perfil">Mi perfil</a><a href="#preguntas">Preguntas</a></nav></header>
 <main id="vista"></main>
 <footer id="pie"></footer>
 <script src="../productos.js"></script>
@@ -85,19 +85,30 @@ const seve=g=>!g.cab&&!g.fuera&&g.web!==false;if(!GUIA.some(g=>g.l===linea&&seve
 const prods=()=>`<div class="quien" role="group" aria-label="Línea de productos">${LINEAS_P.filter(([k])=>GUIA.some(g=>g.l===k&&seve(g))).map(([k,t])=>`<button data-linea="${k}" aria-pressed="${k===linea}">${t}</button>`).join('')}</div><div class="prods">${GUIA.filter(g=>g.l===linea&&seve(g)).map(g=>`<div>${prodGuia(g.k,'../','',1)}${ed('g-'+g.k,g.n)}</div>`).join('')}</div>`;
 const boton=(t,k,v)=>`<a class="b ${k}" href="${wa(v)}" target="_blank" rel="noopener">${t}</a>`;
 const lista=()=>`<div class="quien" role="group" aria-label="Tipo de tratamiento">${TIPOS.map(([k,t])=>`<button data-grupo="${k}" aria-pressed="${k===grupo}">${t}</button>`).join('')}</div><div class="trat">${TRAT.filter(t=>t.g===grupo&&(!t.sp||t.pqs.length)).map(t=>`<div class="t"><h3>${esc(t.n)}</h3><span class="pr">${t.des?'Desde ':''}${pesos(t.sp?t.pqs[0].p:t.p)}</span><p>${esc(t.t||(t.sp&&t.pqs[0].t)||'')}</p><a class="b" href="${wa('Hola, quiero informes para agendar: '+t.n+'.')}" target="_blank" rel="noopener" aria-label="Preguntar por ${esc(t.n)} en WhatsApp">Preguntar</a><span class="chico">${esc(t.dt||t.d+' minutos')}${t.sp?'':t.pqs.map(p=>`<br>Paquete de ${p.ses} sesiones: ${pesos(p.p)}${p.t?'. '+esc(p.t):''}`).join('')}</span>${ed('s-'+t.id,t.n)}</div>`).join('')}</div>`;
+// Perfil de ejemplo. Todavía no hay cuentas: los sellos se leen de lo que se marcó en el panel, en este mismo navegador.
+const QUIEN=new URLSearchParams(location.search).get('perfil')||'4';
+const perfil=()=>{let x;try{x=JSON.parse(localStorage.getItem('bc-sellos'))}catch{}return x?.[QUIEN]||{n:'Paola',d:['2026-10-31','2026-11-30'],cita:'Facial, lunes 28 de diciembre a las 12:00 pm'}};
+const fecha=t=>{const [,m,d]=t.split('-');return +d+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][m-1]};
+const mia=()=>{const c=perfil(),n=c.d.length,f=10-n;return `<p style="font-size:22px;font-weight:500;margin-bottom:12px">Hola, ${esc(c.n)}</p><div class="tarj"><svg aria-hidden="true" viewBox="0 0 460 260" preserveAspectRatio="xMidYMid slice"><path d="M-30 90C60 130 110 90 150 40S290 -40 330 40s-10 160 160 130" fill="none" stroke="#D3D4CC" stroke-width="56"/></svg><div class="cab"><h3>Be Center</h3><span class="muestra">Ejemplo</span></div>
+<ol class="sellos" aria-label="${n} de 10 sellos">${Array.from({length:10},(_,i)=>`<li${i<n?' class="si"':''}>${i===9?MONO:i<n?HOJA:i+1}</li>`).join('')}</ol></div>
+<p style="font-size:20px;font-weight:500;margin-top:14px">${n>9?'¡Completaste tu tarjeta! Te espera tu regalo sorpresa.':`Llevas ${n} de 10 sellos. ${f===1?'Te falta 1':'Te faltan '+f} para tu regalo.`}</p>
+${n?`<p class="chico">Tus sellos: ${c.d.map(fecha).join(', ')}</p>`:''}${c.cita?`<p style="margin-top:10px"><b style="font-weight:500">Tu próxima cita:</b> ${esc(c.cita)}</p>`:''}
+<p class="chico" style="margin-top:10px">Perfil de ejemplo. En la app real, cada clienta entrará con su cuenta y verá solo el suyo.</p>`};
 $('vista').innerHTML=`<section class="hero"><svg aria-hidden="true" viewBox="0 0 921 342" preserveAspectRatio="xMidYMid slice"><path d="M-40 160C80 200 150 190 220 120C330 10 400 -50 510 -50C620 -50 660 40 660 150C660 260 760 340 960 310" fill="none" stroke="#D3D4CC" stroke-width="108"/></svg>
 <div><h1>${esc(PAG.titulo)}</h1><p>${esc(PAG.intro)}</p>${boton('Agendar por WhatsApp','lleno','Hola, quiero agendar una cita en Be Center.')}${ed('pag','portada')}</div><img src="spa.jpg" alt="Vela encendida y aceite para masaje sobre una charola en la cabina de Be Center"></section>
 <section class="sec" id="trat"><h2>Tratamientos y costos</h2><div id="lista">${lista()}</div></section>
 <section class="sec" id="productos" style="padding-top:0"><h2>Productos para tu casa</h2><p style="margin-bottom:4px"><span class="dedo">Mantén el dedo sobre un producto para leer qué hace.</span><span class="raton">Pasa el cursor sobre un producto para leer qué hace.</span></p><div id="prods">${prods()}</div>${boton('Preguntar por productos','','Hola, quiero informes sobre los productos de Be Center.')}</section>
-<section class="sec" id="tarjeta" style="padding-top:0"><h2>${esc(PAG.tjtit)}</h2><div class="fide"><div><div class="tarj"><svg aria-hidden="true" viewBox="0 0 460 260" preserveAspectRatio="xMidYMid slice"><path d="M-30 90C60 130 110 90 150 40S290 -40 330 40s-10 160 160 130" fill="none" stroke="#D3D4CC" stroke-width="56"/></svg><div class="cab"><h3>Be Center</h3><span class="muestra">Ejemplo</span></div>
-<ol class="sellos" aria-label="Ejemplo de tarjeta con 4 de 10 sellos">${Array.from({length:10},(_,i)=>`<li${i<4?' class="si"':''}>${i===9?MONO:i<4?HOJA:i+1}</li>`).join('')}</ol></div><p class="chico" style="margin-top:10px">Es una tarjeta de ejemplo, no tu avance. Tus sellos los llevamos en Be Center.</p></div>
-<div style="display:grid;gap:18px;justify-items:start"><p style="font-size:20px">${esc(PAG.tjtx)}</p><ul>${PAG.tjreg.split('\n').filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${boton('Preguntar cuántos sellos llevo','','Hola, quiero saber cuántos sellos llevo en mi tarjeta de Be Center.')}${ed('pag-tjtit','tarjeta de fidelidad')}</div></div></section>
+<section class="sec" id="perfil" style="padding-top:0"><h2 id="tarjeta">Mi perfil</h2><div class="fide"><div id="mitarjeta" aria-live="polite">${mia()}</div>
+<div style="display:grid;gap:18px;justify-items:start"><h3 style="font-size:22px">${esc(PAG.tjtit)}</h3><p>${esc(PAG.tjtx)}</p><ul>${PAG.tjreg.split('\n').filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${boton('Agendar mi próxima cita','','Hola, quiero agendar mi próxima cita en Be Center.')}${ed('pag-tjtit','tarjeta de fidelidad')}</div></div></section>
 <section class="sec zona"><h2>Así agendas</h2><div class="tres"><div><h3>Nos escribes</h3><p>Cuéntanos qué te gustaría hacerte o qué quieres mejorar.</p></div><div><h3>Platicamos contigo</h3><p>Una cosmetóloga resuelve tus dudas y te recomienda el tratamiento.</p></div><div><h3>Apartamos tu horario</h3><p>Te decimos qué días hay lugar y te recordamos tu cita un día antes.</p></div><div><h3>Horario</h3><p>${esc(PAG.horario)}</p>${ed('pag','horario')}</div></div></section>
 <section class="sec" id="preguntas"><h2>Antes de tu cita</h2>
 ${PAG.preg.filter(([q])=>q).map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}${ed('pag','preguntas')}
 ${boton('Escribir por WhatsApp','lleno',"Hola, tengo una duda sobre los tratamientos de Be Center.").replace('<a ','<a style="margin-top:28px" ')}</section>`;
 $('pie').innerHTML=`<span>Be Center. Skin, cosmetology, spa.</span><span>WhatsApp ${PAG.tel.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3')}. Instagram: <a href="https://www.instagram.com/${encodeURIComponent(PAG.ig)}/" style="color:#fff">${esc(PAG.ig)}</a></span><span>${esc(PAG.dir)}</span>${ed('pag','contacto')}`;
 if(JEFA)document.querySelector('.aviso').innerHTML='Así la ven las clientas, con tus cambios. Los botones Editar solo te salen a ti. <a href="../#ajustes" style="color:#fff">Volver a la app</a>';
+let vi;const relee=()=>{const h=mia();if(h!==vi){vi=h;$('mitarjeta').innerHTML=h}};vi=mia();
+addEventListener('storage',relee);addEventListener('pageshow',relee);document.addEventListener('visibilitychange',relee);
+if(location.hash.length>1)$(location.hash.slice(1))?.scrollIntoView();
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.linea){linea=b.dataset.linea;$('prods').innerHTML=prods();document.querySelector(`[data-linea="${linea}"]`).focus({preventScroll:true})}

@@ -174,7 +174,7 @@ const TIPOS=[['c','Texto corto'],['l','Texto largo'],['sn','Sí o no'],['op','Li
 // Clientes inventados. Cada visita: fecha, servicio, quién atendió, lo que pagó y nota.
 const HOY='2026-12-28',HACE3='2026-09-28',HACE12='2025-12-28';
 const V1='Masaje relajante',V2='Facial';
-const nuevoCli=(id,n)=>({id,n,tel:'',nac:'',f:{},visitas:[],firma:false,confi:false,promo:true,saldo:0,abonos:[],desc:0,canjes:[],laser:null,paq:[],seg:[]});
+const nuevoCli=(id,n)=>({id,n,tel:'',nac:'',f:{},visitas:[],firma:false,confi:false,promo:true,saldo:0,abonos:[],desc:0,canjes:[],mas:{},menos:[],laser:null,paq:[],seg:[]});
 const clientes=[
 [1,'Ana López','555-0101','1985-12-30',1,1,{cenf:'Hipertensión. Cuenta que se le descontroló hace dos años y ahorita la tiene controlada.',cmed:'Losartán, una al día.',caler:'Ninguna.',cobj:'Quitar la tensión de cuello y espalda.'},[['2026-11-14',V1,1,650,'Pidió presión media. Se fue sin molestias.'],['2026-10-17',V1,1,650,''],['2026-08-22',V1,2,650,''],['2026-06-13',V1,1,650,''],['2026-04-18',V1,1,650,'Primera visita.']]],
 [2,'Lucía Ramos','555-0102','1994-05-11',1,1,{ftrat:'Facial',focu:'Maestra',fali:'7. Come fuera entre semana.',faler:'Fragancias.',fpiel:'Brotes en la frente desde la prepa.',phace:'Unos ocho años.',tobj:'Menos puntos negros en la nariz.',rtipo:'Mixta',ranal:['Comedones abiertos','Sensibilidad']},[['2026-11-28',V2,2,600,'Usar productos sin fragancia.'],['2026-10-24',V2,2,600,''],['2026-09-19',V2,2,600,''],['2026-08-15',V2,2,600,''],['2026-07-11',V2,2,600,'']]],
@@ -290,12 +290,21 @@ const hist=c=>{const xs=[...c.visitas.map(([d,t,q,x,n])=>({d,t,n,x,q:de(personal
 const visitasDe=c=>hist(c).filter(([,xs])=>xs.some(x=>x.v)).map(([d])=>d);
 const ultima=c=>visitasDe(c)[0]||'';
 // Tarjeta de fidelización: un sello por día de visita, también con sesiones de paquete. A los 10 toca regalo; al entregarlo empieza otra.
-const META=10,llevaS=c=>Math.max(0,visitasDe(c).length-META*c.canjes.length),sellos=c=>Math.min(META,llevaS(c)),toca=c=>llevaS(c)>=META;
+// El sello se pone solo al marcar que llegó o al registrar un servicio. mas: días puestos a mano y por quién; menos: días quitados.
+const autoS=c=>new Set([...visitasDe(c),...(citas.some(a=>a.c===c.id&&a.f===0&&a.e==='Llegó')?[HOY]:[])]);
+const diasS=c=>[...new Set([...autoS(c),...Object.keys(c.mas)])].filter(d=>!c.menos.includes(d)).sort();
+const ponS=(c,d)=>{c.menos=c.menos.filter(x=>x!==d);if(!autoS(c).has(d))c.mas[d]=yo},quitaS=(c,d)=>{delete c.mas[d];if(autoS(c).has(d))c.menos.push(d)};
+const META=10,llevaS=c=>Math.max(0,diasS(c).length-META*c.canjes.length),sellos=c=>Math.min(META,llevaS(c)),toca=c=>llevaS(c)>=META;
 const diceS=c=>toca(c)?'Completó su tarjeta: le toca su regalo sorpresa.':'Lleva '+sellos(c)+' de '+META+' sellos.';
 const tarjeta=c=>{const n=sellos(c);return `<div class="tarj"><svg aria-hidden="true" viewBox="0 0 460 260" preserveAspectRatio="xMidYMid slice"><path d="M-30 90C60 130 110 90 150 40S290 -40 330 40s-10 160 160 130" fill="none" stroke="#D3D4CC" stroke-width="56"/></svg><div class="cab"><h3>Be Center</h3><span>${n} de ${META} sellos</span></div>
 <ol class="sellos" aria-label="${n} de ${META} sellos">${Array.from({length:META},(_,i)=>`<li${i<n?' class="si"':''}>${i===META-1?MONO:i<n?HOJA:i+1}</li>`).join('')}</ol>
 <p style="font-weight:500">${toca(c)?'¡Tarjeta completa! Le toca su regalo sorpresa.':n===META-1?'Le falta 1 sesión para su regalo sorpresa.':`Le faltan ${META-n} sesiones para su regalo sorpresa.`}</p>
-<div class="bot">${toca(c)?'<button class="lleno" id="canjea">Marcar regalo entregado</button>':''}<button id="msello">Mandarle su tarjeta por WhatsApp</button></div>${c.canjes.length?`<p style="font-size:14px">${cuantas(c.canjes.length,'tarjeta completada','tarjetas completadas')}. Último regalo entregado el ${fcorta(c.canjes.at(-1))}.</p>`:''}</div>`};
+<div class="bot">${toca(c)?'<button class="lleno" id="canjea">Marcar regalo entregado</button>':''}<button id="msello">Mandarle su tarjeta por WhatsApp</button></div>${c.canjes.length?`<p style="font-size:14px">${cuantas(c.canjes.length,'tarjeta completada','tarjetas completadas')}. Último regalo entregado el ${fcorta(c.canjes.at(-1))}.</p>`:''}</div>
+<div class="bot" style="margin-bottom:12px">${botS(c)}<a class="sube" style="text-decoration:none" href="reservar/?perfil=${c.id}#perfil" target="_blank" rel="noopener">Ver como la ve la clienta</a></div>
+<details id="dsel"${abiertos.has('dsel')?' open':''} style="max-width:460px;margin-bottom:20px"><summary><b>Corregir sellos</b><span>${n} en esta tarjeta</span></summary><p class="chico">Es un sello por día. Se pone solo al marcar que llegó.</p>${diasS(c).slice(META*c.canjes.length).reverse().map(d=>`<div class="lin"><span><b>${fcorta(d)}</b><span class="chico">${c.mas[d]&&!autoS(c).has(d)?'A mano, '+esc(de(personal,c.mas[d])?.n||''):'Automático'}</span></span><button data-qs="${d}" aria-label="Quitar el sello del ${fcorta(d)}">Quitar</button></div>`).join('')}<div class="agre" style="margin:12px 0"><label for="dsf">Poner sello de otro día<input id="dsf" type="date" max="${HOY}"></label><button id="masS">Poner</button></div></details>`};
+const botS=c=>diasS(c).includes(HOY)?`<button data-qs="${HOY}">Quitar sello de hoy</button>`:`<button data-ps="${HOY}">Poner sello de hoy</button>`;
+// En esta muestra, la página para clientes lee los sellos de este mismo navegador. Solo va el primer nombre.
+const publica=()=>{try{localStorage.setItem('bc-sellos',JSON.stringify(Object.fromEntries(clientes.map(c=>{const a=citas.filter(a=>a.c===c.id&&a.e!=='Llegó').sort((a,b)=>a.f-b.f||a.m-b.m)[0];return [c.id,{n:c.n.split(' ')[0],d:diasS(c).slice(META*c.canjes.length).slice(0,META),cita:a?de(servicios,a.s).n+', '+DIAS[a.f]+' a las '+hora(a.m):''}]}))))}catch{}};
 // Aviso para las tres: se queda hasta que se marca el regalo como entregado.
 const avisoT=()=>{const xs=clientes.filter(toca);return xs.length?`<div class="felic premio"><span>${MONO}<b style="font-weight:500">${xs.length===1?esc(xs[0].n)+' completó 10 sesiones':xs.length+' clientas completaron 10 sesiones'}</b>. ${xs.length===1?'Le toca':'Les toca'} su regalo sorpresa.</span><button data-premio="${xs.length===1?xs[0].id:0}">${xs.length===1?'Ver su tarjeta':'Ver quiénes son'}</button></div>`:''};
 const alAnio=c=>visitasDe(c).filter(d=>d>=HACE12).length;
@@ -456,8 +465,9 @@ const mensajeCita=a=>a.e==='Llegó'?!conCuidados(a)?'<p class="chico">Este servi
 `<div><h3>Recordatorio por WhatsApp</h3><p class="msj">${recordatorio(a)}</p>${a.hoy?'<p class="chico" style="margin-top:8px">No se envía: la cita se agregó el mismo día.</p>':`<button class="lleno" data-wa="${a.id}" style="width:100%;margin-top:10px">${a.wa?'Enviar otra vez':'Enviar por WhatsApp'}</button><p class="chico" role="status" id="wa" style="margin-top:8px">${a.wa?'Simulado: marcado como enviado. No salió ningún mensaje.':'Se manda un día antes de la cita. En esta muestra el botón no envía nada.'}</p>`}</div>`;
 const detalle=a=>`<div class="panel"><div><h2>${ncli(a)}</h2><p style="font-weight:500;margin-top:4px">${a.e}${a.paq?', con sesión de paquete':a.pagada?', pagada':''}${a.sin?', sin cita':''}</p></div>
 <dl><dt>Servicio</dt><dd>${nserv(a)}, ${sesDe(a)?`sesión ${sesDe(a).n} de ${sesDe(a).p.ses}, ya pagada en su paquete`:a.paq?'incluido en su paquete':tprecio(a)}</dd><dt>Día</dt><dd>${DIAS[a.f]}</dd><dt>Horario</dt><dd>${hora(a.m)} a ${hora(fin(a))}</dd><dt>Atiende</dt><dd>${npers(a)}</dd><dt>Lugar</dt><dd>${de(cabinas,a.k).n}</dd>${eqde(a)?`<dt>Equipo</dt><dd>${esc(de(equipos,eqde(a)).n)}</dd>`:''}${de(clientes,a.c).saldo?`<dt>Saldo a favor</dt><dd>${pesos(de(clientes,a.c).saldo)}</dd>`:''}</dl>
+${a.e==='Llegó'?`<div class="felic" style="background:#fff;margin:0"><span>${diasS(de(clientes,a.c)).includes(HOY)?'Tiene su sello de hoy':'Sin sello de hoy'}, lleva ${sellos(de(clientes,a.c))} de ${META}</span>${botS(de(clientes,a.c)).replace('data-','data-c="'+a.c+'" data-')}</div>`:''}
 <label for="nc${a.id}">Notas de la cita<textarea id="nc${a.id}" data-ncita="${a.id}" rows="2">${esc(a.nota)}</textarea></label>
-<div class="bot">${a.e!=='Llegó'?a.f?'':'<button class="lleno" data-e="Llegó">Ya llegó</button>':a.pagada?'':conPaq(a)?`<button class="lleno" data-usa="${a.id}">Usar sesión del paquete</button><button data-cobrar="${a.id}">Abrir cuenta</button>`:`<button class="lleno" data-cobrar="${a.id}">Cobrar</button>`}${a.e==='Por confirmar'?'<button data-e="Confirmada">Confirmar</button>':''}<button data-ficha="${a.c}" data-t="${{f:'facial',n:'facial',m:'facial',t:'laser',d:'laser',c:'corporal'}[claseDe(de(servicios,a.s))]}">Ver ficha</button><button data-abono="${a.c}">Registrar anticipo</button>${a.pagada?'':'<button data-e="x">Cancelar cita</button>'}</div>
+<div class="bot">${a.e!=='Llegó'?a.f?'':'<button class="lleno" data-e="Llegó">Ya llegó</button>':a.pagada?'':conPaq(a)?`<button class="lleno" data-usa="${a.id}">Usar sesión del paquete</button><button data-cobrar="${a.id}">Abrir cuenta</button>`:`<button class="lleno" data-cobrar="${a.id}">Cobrar</button>`}${a.e==='Por confirmar'?'<button data-e="Confirmada">Confirmar</button>':a.e==='Llegó'&&!a.pagada?'<button data-e="Confirmada">No ha llegado</button>':''}<button data-ficha="${a.c}" data-t="${{f:'facial',n:'facial',m:'facial',t:'laser',d:'laser',c:'corporal'}[claseDe(de(servicios,a.s))]}">Ver ficha</button><button data-abono="${a.c}">Registrar anticipo</button>${a.pagada?'':'<button data-e="x">Cancelar cita</button>'}</div>
 ${mensajeCita(a)}</div>`;
 const formulario=()=>`<form class="panel" id="fcita"><h2>Nueva cita</h2>
 <label for="fc">Cliente<input id="fc" list="lc" autocomplete="off" value="${esc(forma.c||'')}"></label><datalist id="lc">${clientes.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
@@ -723,7 +733,7 @@ const CANDADO='<svg width="12" height="14" viewBox="0 0 12 14" role="img" aria-l
 const perfiles=()=>op(personal.map(p=>[p.id,p.n]),yo);
 const encabezado=()=>{const [t,r]=TIT[seccion()]();$('titulo').textContent=t;$('resumen').textContent=r};
 const pintar=()=>{
-  MEM.pon('bc-adm',adm?1:null);
+  MEM.pon('bc-adm',adm?1:null);publica();
   const s=seccion(),n=clientes.filter(toca).length;encabezado();
   $('nav').innerHTML=menu().map(([h,t])=>`<a href="#${h}"${h===s?' aria-current="page"':''}>${t}${PRIV.includes(h)&&!adm?CANDADO:''}${h==='clientes'&&n?`<span class="cuenta" role="img" aria-label="${cuantas(n,'regalo por entregar','regalos por entregar')}">${n}</span>`:''}</a>`).join('');
   $('acc').hidden=s!=='agenda';
@@ -747,8 +757,14 @@ vista.onclick=e=>{
   if(b.id==='volver'){forma=false;avisar();pintar()}
   else if(d.lib){const izq=$('dia')?.scrollLeft;forma={...(forma||{}),...($('fcita')?{c:$('fc').value,s:+$('fs').value,nota:$('fnc').value}:{}),m:+d.lib,f:+d.f,p:+d.p,k:+d.c};if(modo==='dia')dia=forma.f;const y=scrollY;avisar();pintar();if($('dia'))$('dia').scrollLeft=izq;if(cel.matches)$('fcita').scrollIntoView();else{scrollTo(0,y);document.querySelector('.lib[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}$('fc').focus({preventScroll:true})}
   else if(d.id){const id=+d.id;sel=cel.matches&&sel===id?null:id;forma=false;avisar();pintar();document.querySelector(`[data-id="${id}"]`)?.focus()}
-  else if(d.e==='x'){citas=citas.filter(x=>x.id!==sel);sel=null;pintar();avisar('Cita cancelada. El horario quedó libre.')}
-  else if(d.e){de(citas,sel).e=d.e;avisar();pintar()}
+  else if(d.e){const a=de(citas,sel),c=de(clientes,a.c),tenia=diasS(c).includes(HOY),era=a.e;
+    if(d.e==='x'){citas=citas.filter(x=>x.id!==sel);sel=null}else a.e=d.e;
+    if(d.e==='Llegó')c.menos=c.menos.filter(x=>x!==HOY);
+    const tiene=diasS(c).includes(HOY);cta.xs=cta.xs.filter(l=>!l.cita||l.cita!==a.id||a.e==='Llegó'&&d.e!=='x');pintar();
+    avisar(d.e==='Llegó'?(tenia?'Ya tenía su sello de hoy. ':'Se puso su sello de hoy. ')+diceS(c):(d.e==='x'?'Cita cancelada. El horario quedó libre.':era==='Llegó'?'La cita regresó a confirmada.':'')+(era==='Llegó'||d.e==='x'&&a.f===0&&tiene?tiene?' Conserva su sello de hoy por otra visita o porque se puso a mano; se puede quitar en su tarjeta.':tenia?' Se quitó su sello de hoy.':'':''))}
+  else if(d.ps||d.qs||b.id==='masS'){const c=de(clientes,+d.c||cli),f=d.ps||d.qs||$('dsf').value;if(!f||f>HOY)return avisar('Elige un día que ya haya pasado.');
+    if(d.qs)quitaS(c,f);else{if(diasS(c).includes(f))return avisar('Ese día ya tiene su sello.');ponS(c,f)}
+    pintar();avisar((d.qs?'Se quitó el sello del ':'Se puso el sello del ')+fcorta(f)+'. '+diceS(c));(document.querySelector(d.c?`[data-c="${d.c}"]`:'.tarj+.bot button')||document.body).focus({preventScroll:true})}
   else if(d.wa){de(citas,+d.wa).wa=true;avisar();pintar();document.querySelector('[data-wa]').focus()}
   else if(d.premio){const id=+d.premio;fcli=id?'todos':'regalo';cli=id||enGrupo('regalo')[0].id;busca='';ct='hist';ir('clientes');setTimeout(()=>document.querySelector('.tarj').scrollIntoView({block:'center'}),80)}
   else if(d.ficha){cli=+d.ficha;busca='';fcli='todos';ct=d.t||'hist';ir('clientes')}
@@ -937,7 +953,7 @@ vista.addEventListener('submit',e=>{
     if(!s){cta=nuevaCta();cta.cli=g.c.n;pintar();$('fventa').scrollIntoView({block:'nearest'});return avisar(g.dice+'Agrega lo que se lleva y cobra.')}
     n.c=g.c.id;conZona(g.c,s);citas.push(n);const dice=g.dice+'Quedó apartado hoy a las '+hora(n.m)+' con '+de(personal,n.p).n+', en '+de(cabinas,n.k).n+'. ';
     if(ocup){pintar();return avisar(dice+'Está en Por cobrar, porque ya había una cuenta abierta.')}
-    abreCita(n);tv='prod';pintar();$('fventa').scrollIntoView({block:'nearest'});avisar(dice+'Puedes agregar productos y cobrar ahora, o después desde Por cobrar.');
+    g.c.menos=g.c.menos.filter(x=>x!==HOY);abreCita(n);tv='prod';pintar();$('fventa').scrollIntoView({block:'nearest'});avisar(dice+diceS(g.c)+' Puedes agregar productos y cobrar ahora, o después desde Por cobrar.');
   }else if(e.target.id==='feprod'){
     if(!adm)return;const venta=cat==='venta',x=de(INV[cat][1],edita),n=$('e_n').value.trim(),v=venta?num($('e_v').value||'0'):0,c=num($('e_c').value||'0'),ml=$('e_ml').value.trim()?num($('e_ml').value):'';
     if(!n)return avisar('El nombre no puede quedar vacío.');if(!(v>=0&&c>=0))return avisar('Escribe el precio y el costo con números.');if(ml!==''&&!(ml>0))return avisar('Escribe los mililitros con números.');
