@@ -223,7 +223,7 @@ const fijos=[['Renta',18000],['Luz',2400],['Internet',650]].map(([n,x],id)=>({id
 const gastos=[['Toallas desechables',240,'Efectivo',28],['Aceite para masaje',320,'Transferencia',28],['Mantenimiento de equipo',2800,'Transferencia',15],['Publicidad',1500,'Tarjeta de crédito',3]].map(([n,x,f,d],id)=>({id,n,x,f,d}));
 const SERVDIC=91410-productos.reduce((a,p)=>a+p.antes.x,0);
 // Contraseña de ejemplo. La página es pública: aquí no protege nada, solo enseña cómo se vería.
-const CLAVE='spa2026',PRIV=['finanzas','estadisticas','ajustes'];
+const CLAVE='spa2026',PRIV=['descuentos','finanzas','estadisticas','ajustes'];
 const insumos=[['Aceite para masaje, 1 litro',4,2,320],['Gel conductor para láser',1,2,180],['Toallas desechables, paquete',6,3,120],['Mascarilla hidratante',10,4,65],['Guantes, caja',3,2,140]].map(([n,q,min,c],i)=>({id:i+1,n,q,min,c}));
 if(GUARDADO)insumos.splice(0,insumos.length,...GUARDADO.insumos);else GUIA.forEach((x,i)=>{if(x.cab)insumos.push({id:101+i,n:x.n,q:0,min:null,c:0,g:x.k})});
 const muebles=[['Camilla',3,'Una por cabina','Bueno',4800],['Carrito auxiliar',3,'Uno por cabina','Bueno',1200],['Lámpara con lupa',2,'Cabinas 1 y 2','Necesita reparación',950],['Sillón de recepción',1,'Recepción','Bueno',3500]].map(([n,q,lugar,est,c],i)=>({id:i+1,n,q,lugar,est,c}));
@@ -240,7 +240,7 @@ const equipo=()=>personal.filter(p=>!p.due),nomina=()=>Math.round(suma(equipo().
 // Cuánto ganó otra persona solo lo ve Carol.
 const veCom=q=>jefa()||!!yo&&q===yo;
 const comPer=(p,base,act)=>{const b=base[p.id]||[0,0],hoy=t=>act?suma(movs.filter(m=>m.quien===p.id&&(m.t==='p')===t).map(m=>m.com||0)):0;return [b[0]+hoy(false),b[1]+hoy(true)]};
-let sp=4,semC=null;
+let sp=4,semC=null,fdes='';
 const pago=()=>{const xs=equipo().map(p=>({p,c:suma(comPer(p,COMS[sp],SEM[sp][2]))}));return `<section style="margin-bottom:32px"><h2>Pago de la semana</h2><div class="periodo"><select id="sp" aria-label="Semana">${op(SEM.map((x,i)=>[i,x[0]+(x[2]?', en curso':'')]).reverse(),sp)}</select></div>
 <div class="tab" tabindex="0" role="region" aria-label="Pago de la semana"><table class="pago"><thead><tr><th>Quién</th><th class="n">Sueldo</th><th class="n">Comisión</th><th class="n">Total a pagar</th></tr></thead><tbody>${xs.map(({p,c})=>`<tr><td>${esc(p.n)}</td><td class="n"><input id="su_${p.id}" data-sue="${p.id}" aria-label="Sueldo semanal de ${esc(p.n)}" inputmode="decimal" autocomplete="off" value="${p.sue}"></td><td class="n">${pesos(c)}</td><td class="n"><b style="font-weight:600">${pesos(p.sue+c)}</b></td></tr>`).join('')}<tr><td><b style="font-weight:600">Total</b></td><td class="n">${pesos(suma(xs.map(x=>x.p.sue)))}</td><td class="n">${pesos(suma(xs.map(x=>x.c)))}</td><td class="n"><b style="font-weight:600">${pesos(suma(xs.map(x=>x.p.sue+x.c)))}</b></td></tr></tbody></table></div><p class="chico">Semana de lunes a domingo. Escribe el sueldo semanal de cada una; la comisión sale sola de lo que se cobra y de cada sesión de paquete que da. Es de quien atendió, aunque otra persona cobre o venda.</p>${personal.filter(p=>p.due).map(p=>`<p style="margin-top:8px">Comisión de ${esc(p.n)} por lo que atendió y vendió: <b style="font-weight:600">${pesos(suma(comPer(p,COMS[sp],SEM[sp][2])))}</b></p>`).join('')}${SEM[sp][2]?`<h3 style="margin-top:20px">Sesiones de paquete dadas hoy</h3>${movs.filter(m=>m.t==='u').map(m=>`<div class="lin"><span><b>${esc(per_(m.quien).n)}</b>${esc(m.n)}<span class="chico" style="display:block">La sesión vale ${pesos(m.val)}</span></span><span>${pesos(m.com)}</span></div>`).join('')||'<p class="chico">Todavía ninguna. Aquí sale quién la dio, cuánto vale y su comisión.</p>'}`:''}</section>`};
 const mes=()=>{
@@ -337,6 +337,14 @@ const GRUPOS={todos:['Todos',()=>true],cumple:['Cumpleaños en 30 días',c=>falt
 const enGrupo=g=>{const xs=clientes.filter(GRUPOS[g][1]);return g==='cumple'?xs.sort((a,b)=>faltan(a)-faltan(b)):g==='ausentes'?xs.sort((a,b)=>ultima(a)<ultima(b)?-1:1):g==='frecuentes'?xs.sort((a,b)=>alAnio(b)-alAnio(a)):xs};
 const buscaCli=nom=>clientes.find(c=>norm(c.n)===norm(nom.trim()));
 // Cuenta abierta: un renglón por servicio, producto o paquete.
+// Registro de descuentos: cada cambio dice quién, de cuánto a cuánto y por qué. No se aplica hasta escribir el motivo.
+const regD=[['2026-12-26','5:40 pm','Yadira','Marta Díaz','Masaje relajante',0,10,500,'Es clienta de años y vino con su hermana.'],['2026-12-23','12:15 pm','Recepción, Laura','Elena Flores','Limpieza facial profunda',0,15,600,'Se le movió la cita dos veces.'],['2026-12-23','11:50 am','Irma','Elena Flores','Limpieza facial profunda',0,10,600,'Se le movió la cita dos veces.',1]].map(([d,h,q,cl,n,a,b,x,mot,sup],i)=>({id:-i-1,d,h,q,cl,n,a,b,x:Math.round(x*b/100),mot,cob:true,sup:!!sup,visto:true}));
+regD[1].a=10;
+const quienD=()=>yo?per_(yo).n+(jefa()&&!adm?', sin contraseña':''):'Recepción, '+cta.pd.qui;
+const apuntaD=(l,v,mot,q)=>regD.unshift({id:l.i+'-'+Date.now(),l:l.i,d:HOY,h:hora(new Date().getHours()*60+new Date().getMinutes()),q,cl:cta.cli,n:l.n,a:l.dto,b:v,x:Math.round(lleno(l)*v/100),mot});
+const estD=e=>e.cob?e.sup?'Después se cambió':'Cobrado':cta.xs.some(l=>l.i===e.l)?'Cuenta abierta':'No se cobró';
+const ultD=l=>regD.find(e=>e.l===l.i);
+const pideMot=()=>{const p=cta.pd,l=cta.xs.find(l=>l.i===p.i),de_=l?l.dto:null;return `<div class="felic" style="background:#fff;margin:4px 0 8px;display:grid;gap:10px" role="group" aria-label="Motivo del descuento"><p style="font-weight:500">${l?de_?p.v?`Cambiar de ${de_}% a ${p.v}%`:`Quitar el ${de_}%`:`Poner ${p.v}%`:`${p.v?`Poner ${p.v}%`:'Quitar el descuento'} en toda la cuenta`}</p>${yo?'':`<label for="pdq">Tu nombre<input id="pdq" autocomplete="off" value="${esc(p.qui)}"></label>`}<label for="pdm">¿Por qué?<input id="pdm" autocomplete="off" value="${esc(p.mot)}"></label><div class="bot"><button type="button" class="lleno" id="pdsi">Guardar</button><button type="button" id="pdno">Cancelar</button></div><p class="chico">Carol ve quién lo hizo y el motivo.</p></div>`};
 const nuevaCta=()=>({cli:'',tel:'',xs:[],sal:false,f:''});
 let cta=nuevaCta(),nl=1;
 // Regalo de cumpleaños: se guarda al felicitar, vence un mes después del cumpleaños y se usa una vez, en los servicios de una cita. Cuenta el día de la cita.
@@ -469,7 +477,7 @@ const fcorta=t=>{const [y,m,d]=t.split('-');return +d+' '+['ene','feb','mar','ab
 const cuantas=(n,u,v)=>n+' '+(n===1?u:v);
 const op=(xs,v)=>xs.map(([x,t])=>`<option value="${x}"${x===v?' selected':''}>${esc(t)}</option>`).join('');
 const cel=matchMedia('(max-width:820px)');
-const SEC=[['agenda','Agenda'],['clientes','Clientes'],['ventas','Ventas'],['comisiones','Mis comisiones'],['mensajes','Mensajes'],['inventario','Inventario'],['finanzas','Finanzas'],['estadisticas','Estadísticas'],['ajustes','Ajustes']];
+const SEC=[['agenda','Agenda'],['clientes','Clientes'],['ventas','Ventas'],['comisiones','Mis comisiones'],['mensajes','Mensajes'],['inventario','Inventario'],['descuentos','Descuentos'],['finanzas','Finanzas'],['estadisticas','Estadísticas'],['ajustes','Ajustes']];
 let ver='todas',modo='dia',dia=0,yo=1,sel=cel.matches?null:1,forma=false,cli=1,busca='',fcli='todos',ct='hist',hj='facial';
 // Lo que lleva contraseña ni siquiera sale en los perfiles de las demás.
 const jefa=()=>!!per_(yo).due,menu=()=>SEC.filter(([h])=>h==='comisiones'?yo&&!jefa():jefa()||!PRIV.includes(h));
@@ -543,8 +551,8 @@ ventas(){
   const gente=l=>op([...(!l.quien||!yo&&l.k==='p'?[[0,l.k==='p'?'Recepción, sin comisión':'Elige quién']]:[]),...personal.map(p=>[p.id,p.n])],l.quien),bs=[...new Set(movs.map(m=>m.b))];
   const linea=l=>{const p=paqDe(l),e=enPaq(l);return `<div class="linea"><div><b>${esc(l.n)}</b><button type="button" data-ql="${l.i}" aria-label="Quitar ${esc(l.n)}">Quitar</button></div>
 ${p?`<label class="chk" for="lp${l.i}"><input type="checkbox" id="lp${l.i}" data-lp="${l.i}"${e?' checked':''}>Descontar de su paquete, ${quedan(p)===1?'queda':'quedan'} ${quedan(p)} de ${p.ses}</label>`:''}
-<div class="linc">${l.k==='p'?`<label for="lq${l.i}">Piezas<input id="lq${l.i}" data-l="${l.i}" data-k="q" inputmode="numeric" autocomplete="off" value="${l.q}"></label>`:''}${e?'':`<label for="lx${l.i}">${l.k==='p'?'Precio c/u':'Precio'}<input id="lx${l.i}" data-l="${l.i}" data-k="x" inputmode="decimal" autocomplete="off"${adm?'':' readonly style="background:transparent" aria-description="Solo Carol puede cambiarlo"'} value="${l.x}"></label>`}${l.k==='k'?'':`<label for="lw${l.i}">${l.k==='s'?'Atendió':'Vendió'}<select id="lw${l.i}" data-l="${l.i}" data-k="quien">${gente(l)}</select></label>`}${e?'':`<label for="ld${l.i}">Descuento %<input id="ld${l.i}" data-l="${l.i}" data-k="dto" inputmode="decimal" autocomplete="off" value="${l.dto}"></label>`}${l.k==='k'||!l.quien?'':`<label for="lc${l.i}">Comisión %<input id="lc${l.i}" data-l="${l.i}" data-k="pct" inputmode="decimal" autocomplete="off" value="${l.pct}"></label>`}</div>
-<p class="chico">${e?`Ya está pagado. No se cobra otra vez. Esta sesión vale ${pesos(valS(p))}.${l.quien?` Comisión para ${esc(per_(l.quien).n)}${veCom(l.quien)?': '+pesos(comision(l)):''}`:''}`:`${l.dto?`${l.dto}% de descuento: antes ${pesos(lleno(l))}, queda en ${pesos(importe(l))}. `:l.k==='p'&&l.q>1?pesos(importe(l))+' en total. ':''}${l.k==='k'?`Cada sesión vale ${pesos(Math.round(importe(l)/l.plan.ses))}. La comisión se paga cuando se da cada sesión, a quien la da`:l.quien?`Comisión para ${esc(per_(l.quien).n)}${veCom(l.quien)?': '+pesos(comision(l)):''}`:l.k==='p'?'Sin comisión':'Falta elegir quién atendió'}`}${l.reg&&l.dto===l.reg&&!e?'. Regalo de cumpleaños.':''}${l.k==='s'&&l.s&&!e&&precio({s:l.s,f:0}).promo&&l.x===precio({s:l.s,f:0}).x?`. ${esc(precio({s:l.s,f:0}).promo.n)}, antes ${pesos(de(servicios,l.s).p)}.`:''}</p></div>`};
+<div class="linc">${l.k==='p'?`<label for="lq${l.i}">Piezas<input id="lq${l.i}" data-l="${l.i}" data-k="q" inputmode="numeric" autocomplete="off" value="${l.q}"></label>`:''}${e?'':`<label for="lx${l.i}">${l.k==='p'?'Precio c/u':'Precio'}<input id="lx${l.i}" data-l="${l.i}" data-k="x" inputmode="decimal" autocomplete="off"${adm?'':' readonly style="background:transparent" aria-description="Solo Carol puede cambiarlo"'} value="${l.x}"></label>`}${l.k==='k'?'':`<label for="lw${l.i}">${l.k==='s'?'Atendió':'Vendió'}<select id="lw${l.i}" data-l="${l.i}" data-k="quien">${gente(l)}</select></label>`}${e?'':`<label for="ld${l.i}">Descuento %<input id="ld${l.i}" data-l="${l.i}" data-k="dto" inputmode="decimal" autocomplete="off" value="${cta.pd?.i===l.i?cta.pd.v:l.dto}"></label>`}${l.k==='k'||!l.quien?'':`<label for="lc${l.i}">Comisión %<input id="lc${l.i}" data-l="${l.i}" data-k="pct" inputmode="decimal" autocomplete="off" value="${l.pct}"></label>`}</div>
+${cta.pd?.i===l.i?pideMot():''}<p class="chico">${e?`Ya está pagado. No se cobra otra vez. Esta sesión vale ${pesos(valS(p))}.${l.quien?` Comisión para ${esc(per_(l.quien).n)}${veCom(l.quien)?': '+pesos(comision(l)):''}`:''}`:`${l.dto?`${l.dto}% de descuento: antes ${pesos(lleno(l))}, queda en ${pesos(importe(l))}. `:l.k==='p'&&l.q>1?pesos(importe(l))+' en total. ':''}${l.k==='k'?`Cada sesión vale ${pesos(Math.round(importe(l)/l.plan.ses))}. La comisión se paga cuando se da cada sesión, a quien la da`:l.quien?`Comisión para ${esc(per_(l.quien).n)}${veCom(l.quien)?': '+pesos(comision(l)):''}`:l.k==='p'?'Sin comisión':'Falta elegir quién atendió'}`}${l.reg&&l.dto===l.reg&&!e?'. Regalo de cumpleaños.':''}${l.k==='s'&&l.s&&!e&&precio({s:l.s,f:0}).promo&&l.x===precio({s:l.s,f:0}).x?`. ${esc(precio({s:l.s,f:0}).promo.n)}, antes ${pesos(de(servicios,l.s).p)}.`:''}${ultD(l)&&!e?`<span style="display:block">Descuento de ${esc(ultD(l).q)}: ${esc(ultD(l).mot)}</span>`:''}</p></div>`};
   const puedeDesc=c?.desc&&!cta.xs.some(l=>l.desc)&&cta.xs.find(l=>l.k==='s'&&l.s&&!enPaq(l)&&de(servicios,l.s).p*(100-c.desc)/100<importe(l));
   return `<div class="par"><section>${sc?formSin():'<button class="lleno" id="asin" style="margin-bottom:28px">Llegó sin cita</button>'}${pc.length?`<h2>Por cobrar</h2>${pc.map(x=>`<div class="lin"><span><b>${ncli(x)}</b>${nserv(x)}, ${conPaq(x)?`<span class="chico">en su paquete ${quedan(conPaq(x))===1?'queda':'quedan'} ${quedan(conPaq(x))} de ${conPaq(x).ses}</span>`:tprecio(x)}</span>${conPaq(x)?`<button data-usa="${x.id}">Usar sesión</button>`:`<button data-cobrar="${x.id}">Cobrar</button>`}</div>`).join('')}`:''}
 <h2${pc.length?' class="mas"':''}>Ventas de hoy</h2>${bs.map(b=>{const ms=movs.filter(m=>m.b===b),m=ms[0],sal=suma(ms.map(m=>m.x-(m.pag??m.x)));return `<div class="lin"><span><b>${m.cl?esc(de(clientes,m.cl).n):'Venta de mostrador'}</b>${esc(ms.map(m=>m.n+(m.q>1?', '+m.q+' piezas':'')+(m.dto?', con '+m.dto+'% de descuento':'')).join('; '))}${ms.filter(m=>m.t==='u').map(m=>`<span class="chico" style="display:block">La sesión vale ${pesos(m.val)}. La dio ${esc(per_(m.quien).n)}${veCom(m.quien)?', comisión: '+pesos(m.com):''}</span>`).join('')}<span class="chico" style="display:block">${m.f}${sal&&m.f!=='Saldo a favor'?', y '+pesos(sal)+' de saldo a favor':''}</span></span><span>${pesos(suma(ms.map(m=>m.x)))}</span></div>`}).join('')}</section>
@@ -554,8 +562,15 @@ ${cta.xs.map(linea).join('')||'<p class="chico">Agrega todo lo que se hizo o se 
 ${puedeDesc?`<div class="felic" style="background:#fff;margin:0"><span>Tiene ${c.desc}% en su próximo servicio</span><button type="button" id="apldesc">Aplicar</button></div>`:''}
 <div class="linea"><div class="ver tv" role="group" aria-label="Qué se agrega">${[['serv','Servicio'],['prod','Producto'],['paq','Paquete'],['otro','Otro']].map(([k,x])=>`<button type="button" data-tv="${k}" aria-pressed="${k===tv}">${x}</button>`).join('')}</div>
 ${tv==='serv'?`<div class="agre"><label for="as_">Servicio<select id="as_">${op(servicios.map(x=>[x.id,x.n+', '+pesos(precio({s:x.id,f:0}).x)]))}</select></label><button type="button" data-agrega="serv">Agregar</button></div>`:tv==='prod'?!en.length?'<p>No hay productos para vender.</p>':`<div class="agre"><label for="vp">Producto<select id="vp">${op(en.map(p=>[p.id,p.n+', '+pesos(p.v)+(p.q?', quedan '+p.q:', agotado')]))}</select></label><button type="button" data-agrega="prod">Agregar</button></div>`:tv==='paq'?`<label for="vk_">Paquete<select id="vk_">${op([...(adm?[[0,'Crear paquete a la medida']]:[]),...planes.map(p=>[p.id,p.n+', '+p.ses+' sesiones, '+pesos(p.p)])],planes[0]?.id)}</select></label><div id="medida"${planes.length||!adm?' hidden':''}><label for="ms_">Servicio<select id="ms_">${op(servicios.map(x=>[x.id,x.n]))}</select></label><div class="linc" style="margin-top:8px"><label for="mz_">Sesiones<input id="mz_" inputmode="numeric" autocomplete="off" value="5"></label><label for="mp_">Precio<input id="mp_" inputmode="decimal" autocomplete="off"></label></div></div><button type="button" data-agrega="paq">Agregar</button>`:`<div class="linc"><label for="mn">Concepto<input id="mn" autocomplete="off"></label><label for="mx">Monto<input id="mx" inputmode="decimal" autocomplete="off"></label></div><button type="button" data-agrega="otro">Agregar</button>`}</div>
-${cta.xs.length?`<div class="suma">${!adm&&jefa()?'<button type="button" id="entrar" style="justify-self:start;margin-bottom:8px">Cambiar precios con tu contraseña</button>':''}${cta.xs.length>1?`<label for="dtot" style="grid-template-columns:minmax(0,1fr) 96px;align-items:center;margin-bottom:8px">Descuento en toda la cuenta, %<input id="dtot" inputmode="decimal" autocomplete="off" value="${cta.xs.every(l=>l.dto===cta.xs[0].dto)?cta.xs[0].dto:''}"></label>`:''}${baja?`<div><span>Precio normal</span><span>${pesos(tot+baja)}</span></div><div><span>Descuento</span><span>${pesos(-baja)}</span></div>`:''}${c?.saldo?`<label class="chk" for="sal"><input type="checkbox" id="sal"${cta.sal?' checked':''}>Usar su saldo a favor, ${pesos(c.saldo)}</label>`:''}${usa?`<div><span>Total</span><span>${pesos(tot)}</span></div><div><span>Saldo a favor</span><span>${pesos(-usa)}</span></div>`:''}<div class="tot"><span>Por cobrar</span><span>${pesos(tot-usa)}</span></div></div>
+${cta.xs.length?`<div class="suma">${!adm&&jefa()?'<button type="button" id="entrar" style="justify-self:start;margin-bottom:8px">Cambiar precios con tu contraseña</button>':''}${cta.xs.length>1?`<label for="dtot" style="grid-template-columns:minmax(0,1fr) 96px;align-items:center;margin-bottom:8px">Descuento en toda la cuenta, %<input id="dtot" inputmode="decimal" autocomplete="off" value="${cta.pd?.i===0?cta.pd.v:cta.xs.every(l=>l.dto===cta.xs[0].dto)?cta.xs[0].dto:''}"></label>${cta.pd?.i===0?pideMot():''}`:''}${baja?`<div><span>Precio normal</span><span>${pesos(tot+baja)}</span></div><div><span>Descuento</span><span>${pesos(-baja)}</span></div>`:''}${c?.saldo?`<label class="chk" for="sal"><input type="checkbox" id="sal"${cta.sal?' checked':''}>Usar su saldo a favor, ${pesos(c.saldo)}</label>`:''}${usa?`<div><span>Total</span><span>${pesos(tot)}</span></div><div><span>Saldo a favor</span><span>${pesos(-usa)}</span></div>`:''}<div class="tot"><span>Por cobrar</span><span>${pesos(tot-usa)}</span></div></div>
 ${tot-usa>0?pideforma(cta.f):''}<div class="bot"><button class="lleno">${tot-usa>0?'Cobrar '+pesos(tot-usa):'Registrar'}</button><button type="button" id="nocobro">Vaciar cuenta</button></div>`:''}</form></section></div>`;
+},
+descuentos(){
+  const pers=[...new Set(regD.map(e=>e.q.replace(/, sin contraseña$/,'')))],xs=regD.filter(e=>!fdes||e.q.replace(/, sin contraseña$/,'')===fdes),val=regD.filter(e=>e.cob&&!e.sup),hoy=val.filter(e=>e.d===HOY);
+  return `<div class="datos" style="margin-top:0"><div><b>${pesos(suma(hoy.map(e=>e.x)))}</b>Descontado hoy</div><div><b>${pesos(suma(val.map(e=>e.x)))}</b>Descontado en diciembre</div></div>
+<section style="max-width:820px;margin-top:24px"><label for="fdes" style="max-width:300px">Quién lo hizo<select id="fdes">${op([['','Todas'],...pers.map(q=>[q,q])],fdes)}</select></label>
+<div style="margin-top:14px">${xs.map(e=>`<div class="lin" style="align-items:start"><span><b>${esc(e.q)}</b><span style="display:block">${e.b?e.a?`Cambió de ${e.a}% a ${e.b}%`:`Puso ${e.b}%`:`Quitó el ${e.a}%`} en ${esc(e.n)}${e.cl?', '+esc(e.cl):''}</span><span style="display:block">Motivo: ${esc(e.mot)}</span><span class="chico" style="display:block">${fcorta(e.d)}, ${e.h}. ${estD(e)}</span></span><span>${!e.sup&&e.b&&estD(e)!=='No se cobró'?pesos(-e.x):''}</span></div>`).join('')||'<p>No hay descuentos de esa persona.</p>'}</div>
+<p class="chico" style="margin-top:14px">Aquí queda cada vez que alguien pone, cambia o quita un descuento al cobrar, aunque la cuenta no se cobre. El regalo de cumpleaños sale solo y no se anota, a menos que alguien lo cambie. Los del 23 y 26 de diciembre son inventados.</p></section>`;
 },
 comisiones(){
   const p=per_(yo),hoy=movs.filter(m=>m.quien===yo&&m.com>0).map(m=>({d:HOY,t:m.t,n:m.n+(m.q>1?', '+m.q+' piezas':''),x:m.t==='u'?m.val:m.x,pct:m.pct??Math.round(m.com/m.x*100),com:m.com})),ult=SEM.length-1,
@@ -757,6 +772,7 @@ const TIT={
 agenda:()=>{const pid=ver[0]==='p'?+ver.slice(1):0,xs=citas.filter(x=>(modo==='sem'||x.f===dia)&&(!pid||x.p===pid)),t=DIAS[dia];return [modo==='sem'?'28 de diciembre al 3 de enero':t[0].toUpperCase()+t.slice(1),(pid?(pid===yo?'Tu agenda':'Agenda de '+de(personal,pid).n)+': ':'')+cuantas(xs.length,'cita','citas')+', '+xs.filter(x=>x.e==='Por confirmar').length+' por confirmar']},
 clientes:()=>['Clientes',cuantas(clientes.length,'cliente','clientes')+', '+clientes.filter(c=>!c.firma).length+' sin consentimiento firmado'],
 ventas:()=>['Ventas','Lunes 28 de diciembre'],
+descuentos:()=>['Descuentos','Quién los puso y por qué'],
 comisiones:()=>['Mis comisiones','Solo lo tuyo'],
 mensajes:()=>['Mensajes',citas.filter(a=>a.f===1&&!a.wa).length+' recordatorios por enviar'],
 inventario:()=>{const n=[...enInv('venta'),...enInv('cabina')].filter(poco).length;return ['Inventario',n?cuantas(n,'artículo por acabarse','artículos por acabarse'):'Todo tiene existencias']},
@@ -769,7 +785,8 @@ const encabezado=()=>{const [t,r]=TIT[seccion()]();$('titulo').textContent=t;$('
 const pintar=()=>{
   MEM.pon('bc-adm',adm?1:null);publica();
   const s=seccion(),n=clientes.filter(toca).length;encabezado();
-  $('nav').innerHTML=menu().map(([h,t])=>`<a href="#${h}"${h===s?' aria-current="page"':''}>${t}${PRIV.includes(h)&&!adm?CANDADO:''}${h==='clientes'&&n?`<span class="cuenta" role="img" aria-label="${cuantas(n,'regalo por entregar','regalos por entregar')}">${n}</span>`:''}</a>`).join('');
+  if(s==='descuentos'&&adm)for(const e of regD)e.visto=true;const nd=regD.filter(e=>!e.visto).length;
+  $('nav').innerHTML=menu().map(([h,t])=>`<a href="#${h}"${h===s?' aria-current="page"':''}>${t}${PRIV.includes(h)&&!adm?CANDADO:''}${h==='clientes'&&n?`<span class="cuenta" role="img" aria-label="${cuantas(n,'regalo por entregar','regalos por entregar')}">${n}</span>`:''}${h==='descuentos'&&nd?`<span class="cuenta" role="img" aria-label="${cuantas(nd,'descuento sin revisar','descuentos sin revisar')}">${nd}</span>`:''}</a>`).join('');
   $('acc').hidden=s!=='agenda';
   $('yo').innerHTML=perfiles();
   $('ver').innerHTML=op([['todas','Todas las agendas'],['cabinas','Por cabina'],...personal.map(p=>['p'+p.id,p.id===yo?'Mi agenda ('+p.n+')':'Agenda de '+p.n])],ver);
@@ -783,7 +800,7 @@ const libre=()=>{const a=de(citas,sel);if(a&&((modo==='dia'&&a.f!==dia)||(ver[0]
 $('ver').onchange=e=>{ver=e.target.value;libre()};
 $('modo').onclick=e=>{const v=e.target.dataset.v;if(v){modo=v;const a=de(citas,sel);if(v==='dia'&&a)dia=a.f;if(v==='sem'&&!cel.matches)sel=null;libre()}};
 $('ant').onclick=()=>{dia--;libre()};$('sig').onclick=()=>{dia++;libre()};$('hoy').onclick=()=>{dia=0;libre()};
-$('yo').onchange=e=>{sc=null;semC=null;adm=false;edita=0;camp=null;pide=false;yo=+e.target.value;if(mt==='txt'&&!jefa())mt='rec';if(location.hash&&location.hash.slice(1)!==seccion())history.replaceState(null,'','#agenda');ver=yo?'p'+yo:'todas';if(!yo&&edita)edita=0;libre();avisar(yo?'Entraste como '+per_(yo).n+'. Ves tu agenda y puedes abrir las demás en el menú de agendas.':'Entraste como Recepción. Puedes agendar con las tres, cobrar y dar descuentos.')};
+$('yo').onchange=e=>{cta.pd=null;sc=null;semC=null;adm=false;edita=0;camp=null;pide=false;yo=+e.target.value;if(mt==='txt'&&!jefa())mt='rec';if(location.hash&&location.hash.slice(1)!==seccion())history.replaceState(null,'','#agenda');ver=yo?'p'+yo:'todas';if(!yo&&edita)edita=0;libre();avisar(yo?'Entraste como '+per_(yo).n+'. Ves tu agenda y puedes abrir las demás en el menú de agendas.':'Entraste como Recepción. Puedes agendar con las tres, cobrar y dar descuentos.')};
 $('nueva').onclick=()=>{forma={};avisar();pintar();$('fc').focus()};
 const vista=$('vista');
 vista.onclick=e=>{
@@ -817,8 +834,11 @@ vista.onclick=e=>{
   else if(d.hj){hj=d.hj;avisar();pintar();document.querySelector(`[data-hj="${hj}"]`).focus()}
   else if(b.id==='mseg'){const c=de(clientes,cli);c.seg.push({id:Date.now(),trat:'',piel:'',ses:[]});pintar();$('gt'+c.seg.at(-1).id).focus()}
   else if(d.agenda){const c=de(clientes,cli),p=de(c.paq,+d.agenda);forma={c:c.n,s:p.s};ir('agenda')}
-  else if(d.ql){cta.xs=cta.xs.filter(l=>l.i!==+d.ql);avisar();pintar();$('vcli').focus()}
-  else if(b.id==='apldesc'){const c=buscaCli(cta.cli),l=cta.xs.find(l=>l.k==='s'&&l.s&&!enPaq(l)&&de(servicios,l.s).p*(100-c.desc)/100<importe(l));l.x=de(servicios,l.s).p;l.dto=l.desc=c.desc;delete l.reg;pintar();avisar('Descuento aplicado a '+l.n+'.')}
+  else if(b.id==='pdno'){cta.pd=null;avisar();pintar();$('vcli').focus({preventScroll:true})}
+  else if(b.id==='pdsi'){const p=cta.pd;if(!yo&&p.qui.length<2){$('pdq').focus();return avisar('Escribe tu nombre, para que Carol sepa quién lo hizo.')}if(p.mot.replace(/[^\p{L}]/gu,'').length<4){$('pdm').focus();return avisar('Escribe el motivo del descuento.')}
+    const ls=cta.xs.filter(l=>p.i?l.i===p.i:!enPaq(l)&&l.dto!==p.v),q=quienD();for(const l of ls){apuntaD(l,p.v,p.mot,q);l.dto=p.v}cta.pd=null;pintar();avisar(p.v?'Descuento guardado con su motivo.':'Descuento quitado. También quedó anotado.');document.querySelector('#fventa .bot .lleno')?.focus({preventScroll:true})}
+  else if(d.ql){cta.pd=null;cta.xs=cta.xs.filter(l=>l.i!==+d.ql);avisar();pintar();$('vcli').focus()}
+  else if(b.id==='apldesc'){cta.pd=null;const c=buscaCli(cta.cli),l=cta.xs.find(l=>l.k==='s'&&l.s&&!enPaq(l)&&de(servicios,l.s).p*(100-c.desc)/100<importe(l));l.x=de(servicios,l.s).p;apuntaD(l,c.desc,'Descuento de campaña',yo?quienD():'Recepción');l.dto=l.desc=c.desc;delete l.reg;pintar();avisar('Descuento aplicado a '+l.n+'.')}
   else if(d.agrega){
     const k=d.agrega;
     if(k==='serv')agregaServ(+$('as_').value);
@@ -878,7 +898,7 @@ vista.onclick=e=>{
   else if(b.id==='mpers'){const id=Date.now();personal.push({id,n:'Persona nueva',hor:semana(),cs:20,cp:10,sue:0});abiertos.add('pe'+id);avisar();pintar();$('pn'+id).select()}
 };
 // En la cuenta, Enter guarda el dato, no cobra.
-vista.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#fventa input:not([type=radio],[type=checkbox])')){e.preventDefault();e.target.blur()}});
+vista.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pdm'||e.target.id==='pdq')){e.preventDefault();return e.target.id==='pdq'?$('pdm').focus():$('pdsi').click()}if(e.key==='Enter'&&e.target.matches('#fventa input:not([type=radio],[type=checkbox])')){e.preventDefault();e.target.blur()}});
 const punta=e=>{const c=e.target.closest?.('.col_'),g=$('graf');if(!g)return;const tip=$('tip'),gu=$('guia');if(!c){tip.hidden=true;gu.setAttribute('hidden','');return}
   const o=serieG[+c.dataset.m_],w=g.querySelector('svg'),k=w.clientWidth/w.viewBox.baseVal.width,x=c.dataset.x*k;gu.setAttribute('x1',c.dataset.x);gu.setAttribute('x2',c.dataset.x);gu.removeAttribute('hidden');
   tip.innerHTML='<b style="font-weight:600">'+o.t+'</b>'+LINEAS.map(([q,n])=>'<br>'+n+': '+pesos(o[q])).join('');tip.hidden=false;tip.style.left=Math.max(0,x+12+tip.offsetWidth>g.clientWidth?x-12-tip.offsetWidth:x+12)+'px'};
@@ -893,6 +913,8 @@ vista.addEventListener('input',e=>{
   else if(d.ncita)de(citas,+d.ncita).nota=t.value;
   else if(d.sc)sc[d.sc]=t.type==='text'||t.type==='tel'?t.value.trim():+t.value;
   else if(t.id==='vtel')cta.tel=t.value.trim();
+  else if(t.id==='pdm')cta.pd.mot=t.value.trim();
+  else if(t.id==='pdq')cta.pd.qui=t.value.trim();
   else if(d.tx){textos[d.tx]=t.value;if($('ejcum'))$('ejcum').textContent=llena(t.value,enGrupo('cumple').find(c=>c.promo)||clientes[0])}
   else if(t.id==='ctx'){camp.t=t.value;const ej=enGrupo(camp.g).find(c=>c.promo&&!camp.fuera.has(c.id));if(ej)$('ejem').textContent=llena(camp.t,ej)}
   else if(t.id==='cd')camp.desc=num(t.value)||0;
@@ -924,13 +946,15 @@ vista.addEventListener('change',e=>{
   else if(t.name==='mf'&&$('fventa'))cta.f=t.value;
   else if(t.id==='vk_')$('medida').hidden=t.value!=='0';
   else if(t.id==='at')$('aforma').hidden=t.value==='s';
-  else if(t.id==='dtot'){const v=num(t.value||'0'),mal=!(v>=0&&v<=100);if(!mal)for(const l of cta.xs)l.dto=v;pintar();$('dtot').focus();avisar(mal?'El descuento va de 0 a 100.':'')}
+  else if(t.id==='dtot'){const v=num(t.value||'0'),mal=!(v>=0&&v<=100);if(!mal)cta.pd=cta.xs.some(l=>!enPaq(l)&&l.dto!==v)?{i:0,v,mot:'',qui:''}:null;pintar();$(cta.pd?yo?'pdm':'pdq':'dtot').focus();avisar(mal?'El descuento va de 0 a 100.':'')}
   else if(d.lp){cta.xs.find(l=>l.i===+d.lp).nopaq=!t.checked;pintar();$(t.id).focus()}
   else if(d.l){const l=cta.xs.find(l=>l.i===+d.l),k=d.k,v=k==='quien'?+t.value:num(t.value),p=l.k==='p'&&de(productos,l.p);
     if(k==='x'&&!adm){t.value=l.x;return}
     const mal=k==='q'?!(entero(v)&&v>0)?'Escribe cuántas piezas.':v>p.q?'Solo '+(p.q===1?'queda 1 pieza':'quedan '+p.q+' piezas')+' de '+p.n+'.':'':k==='x'?!(v>=0)&&'Escribe el precio con números.':k==='pct'?!(v>=0&&v<=100)&&'La comisión va de 0 a 100.':k==='dto'?!(v>=0&&v<=100)&&'El descuento va de 0 a 100.':'';
+    if(!mal&&k==='dto'){cta.pd=v===l.dto?null:{i:l.i,v,mot:'',qui:''};pintar();$(cta.pd?yo?'pdm':'pdq':t.id).focus();return avisar()}
     if(!mal){const w=l.k==='p'?'cp':'cs';if(k==='quien'&&l.pct===per_(l.quien)[w])l.pct=per_(v)[w];l[k]=v}pintar();$(t.id)?.focus();avisar(mal||'')}
   else if(t.id==='regalo'){const v=num(t.value),mal=!(v>=1&&v<100);if(!mal)regalo=v;pintar();$('regalo').focus();avisar(mal?'El descuento va de 1 a 99.':'Regalo actualizado. Cuenta para las felicitaciones nuevas.')}
+  else if(t.id==='fdes'){fdes=t.value;pintar();$('fdes').focus()}
   else if(t.id==='semc'){semC=+t.value;pintar();$('semc').focus()}
   else if(t.id==='sp'){sp=+t.value;pintar();$('sp').focus()}
   else if(d.sue){const p=de(personal,+d.sue),v=num(t.value);if(v>=0){p.sue=v;pintar();$(t.id).focus();avisar('Sueldo actualizado. También cambió la utilidad del mes.')}else{t.value=p.sue;avisar('Escribe el sueldo con números.')}}
@@ -1007,14 +1031,14 @@ vista.addEventListener('submit',e=>{
     const t=$('nota').value.trim();if(!t)return avisar('Escribe la nota antes de guardarla.');
     de(clientes,cli).visitas.unshift([HOY,'Nota',yo,0,t]);pintar();avisar('Nota guardada en la ficha.');
   }else if(e.target.id==='fventa'){
-    if(!cta.xs.length)return avisar('Agrega algo a la cuenta.');const van_=buscaCli(cta.cli),antes_=van_?llevaS(van_):0;
+    if(!cta.xs.length)return avisar('Agrega algo a la cuenta.');if(cta.pd){$('pdm').focus({preventScroll:true});return avisar('Falta guardar el motivo del descuento, o cancélalo.')}const van_=buscaCli(cta.cli),antes_=van_?llevaS(van_):0;
     {const f=cta.xs.find(l=>l.k==='s'&&!l.quien);if(f){avisar('Elige quién atendió: '+f.n+'.');$('lw'+f.i).focus({preventScroll:true});return}}
     if(!cta.cli)return avisar('Escribe el nombre del cliente. Si es la primera vez que viene, queda en Clientes.');
     if(suma(cta.xs.map(importe))-(cta.sal&&van_?Math.min(van_.saldo,suma(cta.xs.map(importe))):0)>0&&!cta.f)return avisar('Marca la forma de pago.');
     let nueva_='';if(!van_){const g=registra(cta.cli,cta.tel);if(g.no)return avisar(g.no);nueva_=g.dice;if(g.c.n!==cta.cli){cta.cli=g.c.n;pintar();return avisar(g.dice+'Revisa la cuenta y vuelve a cobrar.')}}
     const c=buscaCli(cta.cli),ls=cta.xs.map(l=>({...l,paq:enPaq(l)?paqDe(l):null,x_:importe(l),com:comision(l)})),tot=suma(ls.map(l=>l.x_)),usa=cta.sal&&c?Math.min(c.saldo,tot):0;
     if(tot-usa>0&&!cta.f)return avisar('Marca la forma de pago.');
-    const b=Date.now(),dice=[];let falta=usa,j=0;
+    const b=Date.now(),dice=[];let falta=usa,j=0;for(const l of ls){const es=regD.filter(e=>e.l===l.i);es.forEach((e,i)=>{e.cob=true;e.sup=i>0;e.cl=c.n;if(!i)e.x=lleno(l)-l.x_})}
     for(const l of ls){
       const a=l.k==='s'&&l.s&&c?(l.cita?de(citas,l.cita):citas.find(a=>a.c===c.id&&a.s===l.s&&a.f===0&&a.e==='Llegó'&&!a.pagada)):null;
       if(l.k==='s'&&l.s&&c)conZona(c,de(servicios,l.s));
